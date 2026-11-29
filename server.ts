@@ -22,11 +22,30 @@ interface BookingPayload {
   email?: string;
   serviceTitle?: string;
   viewCount?: number;
-  cadStatus?: string;
   consultationDate?: string;
-  targetDelivery?: string;
   notes?: string;
   estimatedDays?: string;
+}
+
+interface ApplicationPayload {
+  inquiryType?: string;
+  fullName?: string;
+  email?: string;
+  experienceLevel?: string;
+  programTitle?: string;
+  portfolioUrl?: string;
+  preferredDate?: string;
+  notes?: string;
+  cohortIntake?: string;
+}
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 async function startServer() {
@@ -34,18 +53,88 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok', service: 'b-render-architectural-studio' });
+    res.json({ status: 'ok', service: 'b-render-architectural-academy' });
+  });
+
+  app.post('/api/applications', (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as ApplicationPayload;
+
+    const fullName =
+      typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
+    const email =
+      typeof body.email === 'string' ? body.email.trim().slice(0, 160) : '';
+    const preferredDate =
+      typeof body.preferredDate === 'string' ? body.preferredDate.trim().slice(0, 40) : '';
+    const portfolioUrl =
+      typeof body.portfolioUrl === 'string' ? body.portfolioUrl.trim().slice(0, 300) : '';
+    const inquiryType =
+      body.inquiryType === 'portfolio-review' ||
+      body.inquiryType === 'studio-commission'
+        ? body.inquiryType
+        : 'cohort-application';
+
+    if (
+      !fullName ||
+      !email ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !preferredDate
+    ) {
+      res.status(400).json({
+        error: 'Valid full name, email address, and preferred date are required.',
+      });
+      return;
+    }
+
+    if (portfolioUrl && !isSafeHttpUrl(portfolioUrl)) {
+      res.status(400).json({
+        error: 'Portfolio link must be a valid http:// or https:// URL.',
+      });
+      return;
+    }
+
+    const code = Math.floor(1000 + Math.random() * 9000);
+    res.status(201).json({
+      referenceId: `BRA-2026-${code}`,
+      inquiryType,
+      fullName,
+      email,
+      experienceLevel:
+        typeof body.experienceLevel === 'string' && body.experienceLevel.trim()
+          ? body.experienceLevel.trim().slice(0, 80)
+          : 'Architect / Designer',
+      programTitle:
+        typeof body.programTitle === 'string' && body.programTitle.trim()
+          ? body.programTitle.trim().slice(0, 140)
+          : 'ArchViz Foundations',
+      portfolioUrl: portfolioUrl || undefined,
+      preferredDate,
+      cohortIntake:
+        typeof body.cohortIntake === 'string' && body.cohortIntake.trim()
+          ? body.cohortIntake.trim().slice(0, 80)
+          : 'Next Open Intake',
+    });
   });
 
   app.post('/api/bookings', (req: Request, res: Response) => {
     const body = (req.body ?? {}) as BookingPayload;
-    const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
-    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const fullName =
+      typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
+    const email =
+      typeof body.email === 'string' ? body.email.trim().slice(0, 160) : '';
     const consultationDate =
-      typeof body.consultationDate === 'string' ? body.consultationDate.trim() : '';
+      typeof body.consultationDate === 'string'
+        ? body.consultationDate.trim().slice(0, 40)
+        : '';
 
-    if (!fullName || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !consultationDate) {
-      res.status(400).json({ error: 'Valid name, email, and consultation date are required.' });
+    if (
+      !fullName ||
+      !email ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !consultationDate
+    ) {
+      res.status(400).json({
+        error: 'Valid name, email, and consultation date are required.',
+      });
       return;
     }
 
@@ -56,17 +145,17 @@ async function startServer() {
       email,
       company:
         typeof body.company === 'string' && body.company.trim()
-          ? body.company.trim()
+          ? body.company.trim().slice(0, 120)
           : 'Independent Practice',
       serviceTitle:
         typeof body.serviceTitle === 'string' && body.serviceTitle.trim()
-          ? body.serviceTitle.trim()
+          ? body.serviceTitle.trim().slice(0, 140)
           : 'Exterior Architectural Stills',
       viewCount: typeof body.viewCount === 'number' ? body.viewCount : 1,
       consultationDate,
       estimatedDays:
         typeof body.estimatedDays === 'string' && body.estimatedDays.trim()
-          ? body.estimatedDays.trim()
+          ? body.estimatedDays.trim().slice(0, 80)
           : '5–7 Business Days',
     });
   });
@@ -86,7 +175,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`B-Render Architectural Studio listening on port ${PORT}`);
+    console.log(`B-Render Architectural Academy listening on port ${PORT}`);
   });
 }
 

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AboutPage } from './components/AboutPage';
 import { BookingSection } from './components/BookingSection';
+import { Breadcrumbs } from './components/Breadcrumbs';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
 import { ProjectGallery } from './components/ProjectGallery';
 import { StudioServices } from './components/StudioServices';
@@ -10,16 +13,18 @@ import { PageRoute, ServiceScopeId } from './data/projects';
 
 const ROUTE_PATHS: Record<PageRoute, string> = {
   home: '/',
-  projects: '/projects',
-  services: '/services',
-  contact: '/contact',
+  work: '/work',
+  about: '/about',
+  services: '/programs',
+  contact: '/apply',
 };
 
 function getRouteFromPath(pathname: string): PageRoute {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
-  if (clean === '/projects') return 'projects';
-  if (clean === '/services') return 'services';
-  if (clean === '/contact') return 'contact';
+  if (clean === '/work' || clean === '/projects') return 'work';
+  if (clean === '/about') return 'about';
+  if (clean === '/programs' || clean === '/services') return 'services';
+  if (clean === '/apply' || clean === '/contact') return 'contact';
   return 'home';
 }
 
@@ -34,10 +39,10 @@ export default function App() {
     } catch {
       // Ignore storage access errors
     }
-    return 'dark';
+    return 'light';
   });
   const [preselectedService, setPreselectedService] =
-    useState<ServiceScopeId>('exterior-stills');
+    useState<ServiceScopeId>('archviz-foundations');
   const [referenceProjectTitle, setReferenceProjectTitle] = useState<string | null>(
     null
   );
@@ -65,7 +70,8 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -91,43 +97,48 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F3] text-[#141414] dark:bg-[#0B0C0E] dark:text-[#F4F2ED] transition-colors duration-200">
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={navigateToPage}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-white text-[#141414] dark:bg-[#0B0C0E] dark:text-[#F4F2ED] transition-colors duration-200">
+        <Navbar
+          currentPage={currentPage}
+          onNavigate={navigateToPage}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+        <ScrollProgressBar />
 
-      <main className="flex-1">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPage}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {currentPage === 'home' && <HeroSection onNavigate={navigateToPage} />}
-            {currentPage === 'projects' && (
-              <ProjectGallery onCommissionScope={handleCommissionScope} />
-            )}
-            {currentPage === 'services' && (
-              <StudioServices
-                onSelectServiceForBooking={handleSelectServiceForBooking}
-              />
-            )}
-            {currentPage === 'contact' && (
-              <BookingSection
-                preselectedService={preselectedService}
-                referenceProjectTitle={referenceProjectTitle}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+        <main className="flex-1">
+          <Breadcrumbs currentPage={currentPage} onNavigate={navigateToPage} />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentPage}
+              initial={{ opacity: 0, y: 14, scale: 0.992 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.994 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {currentPage === 'home' && <HeroSection onNavigate={navigateToPage} />}
+              {currentPage === 'work' && (
+                <ProjectGallery onCommissionScope={handleCommissionScope} />
+              )}
+              {currentPage === 'about' && <AboutPage onNavigate={navigateToPage} />}
+              {currentPage === 'services' && (
+                <StudioServices
+                  onSelectServiceForBooking={handleSelectServiceForBooking}
+                />
+              )}
+              {currentPage === 'contact' && (
+                <BookingSection
+                  preselectedService={preselectedService}
+                  referenceProjectTitle={referenceProjectTitle}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
 
-      <Footer onNavigate={navigateToPage} />
-    </div>
+        <Footer onNavigate={navigateToPage} />
+      </div>
+    </MotionConfig>
   );
 }
