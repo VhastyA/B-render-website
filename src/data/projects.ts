@@ -1,4 +1,4 @@
-export type PageRoute = 'home' | 'work' | 'about' | 'services' | 'contact';
+export type PageRoute = 'home' | 'work' | 'about' | 'services' | 'contact' | 'admin';
 
 export type ProjectCategory =
   | 'All'
@@ -7,23 +7,23 @@ export type ProjectCategory =
   | 'Civic'
   | 'Hospitality';
 
-export type ShowcaseAuthorGroup = 'All' | 'Student Capstone' | 'Faculty Work';
+export type ShowcaseProjectType = 'All' | 'Commissioned' | 'Studio R&D';
 
 export type ServiceScopeId =
-  | 'archviz-foundations'
-  | 'photoreal-exteriors'
+  | 'exterior-stills'
   | 'interior-materiality'
+  | 'masterplan-aerials'
   | 'realtime-walkthroughs';
 
 export interface RenderProject {
   id: string;
   title: string;
   location: string;
-  artist: string;
-  authorGroup: Exclude<ShowcaseAuthorGroup, 'All'>;
-  cohortLabel: string;
+  clientOrLead: string;
+  projectType: Exclude<ShowcaseProjectType, 'All'>;
+  scopeLabel: string;
   category: Exclude<ProjectCategory, 'All'>;
-  programId: ServiceScopeId;
+  serviceId: ServiceScopeId;
   year: string;
   image: string;
   specs: {
@@ -35,25 +35,25 @@ export interface RenderProject {
   breakdownNote: string;
 }
 
-export interface SyllabusModule {
-  week: string;
-  topic: string;
-  outcome: string;
+export interface PipelinePhase {
+  phase: string;
+  title: string;
+  deliverable: string;
 }
 
-export interface AcademyProgram {
+export interface StudioServicePackage {
   id: ServiceScopeId;
   index: string;
   title: string;
-  duration: string;
-  intakeDate: string;
-  seatsRemaining: string;
+  turnaround: string;
+  availability: string;
+  outputFormat: string;
   softwareStack: string;
   deliverables: string[];
-  syllabus: SyllabusModule[];
+  workflowPhases: PipelinePhase[];
 }
 
-export interface FacultyMentor {
+export interface StudioDirector {
   id: string;
   initials: string;
   name: string;
@@ -61,31 +61,65 @@ export interface FacultyMentor {
   experience: string;
   specialty: string;
   bio: string;
+  imageUrl?: string;
 }
 
-export interface CritiqueSession {
+export interface ProductionStep {
   id: string;
-  date: string;
-  time: string;
+  step: string;
   title: string;
-  mentor: string;
-  format: string;
-}
-
-export interface StarterResource {
-  id: string;
-  code: string;
-  title: string;
-  category: string;
   summary: string;
   checklist: string[];
+}
+
+export type FAQCategory = 'All' | 'Project Timelines' | 'Licensing & Rights';
+
+export interface FAQItem {
+  id: string;
+  category: Exclude<FAQCategory, 'All'>;
+  question: string;
+  answer: string;
+  keyDetail: string;
+}
+
+export interface PartnerItem {
+  id: string;
+  name: string;
+  sector: string;
+  details: string;
+  imageUrl: string;
+  websiteUrl?: string;
+  createdAt: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  clientName: string;
+  clientRole?: string;
+  projectTitle: string;
+  createdAt: string;
+}
+
+export interface ProjectInquiryRecord {
+  referenceId: string;
+  inquiryType: string;
+  fullName: string;
+  email: string;
+  firmName: string;
+  serviceTitle: string;
+  referenceUrl?: string;
+  preferredDate: string;
+  notes?: string;
+  turnaroundEstimate: string;
+  createdAt: string;
 }
 
 export const STUDIO_LOGO = '/assets/aistudio/b-render-logo_1d9d096d.png';
 
 export const HERO_RENDER = {
   image: '/src/assets/images/hero_coastal_villa_render_1795377165592.jpg',
-  alt: 'Aburi Horizon Villa Terrace architectural visualization study',
+  alt: 'Aburi Horizon Villa Terrace architectural visualization commission',
 };
 
 export const RENDER_PROJECTS: RenderProject[] = [
@@ -93,11 +127,11 @@ export const RENDER_PROJECTS: RenderProject[] = [
     id: 'kofi-pavilion',
     title: 'Cantilevered Courtyard Pavilion',
     location: 'Cantonments, Accra',
-    artist: 'Kwame Boateng',
-    authorGroup: 'Student Capstone',
-    cohortLabel: 'Photoreal Exteriors · Cohort 09',
+    clientOrLead: 'Private Residential Commission',
+    projectType: 'Commissioned',
+    scopeLabel: 'Exterior Hero Series · 4 Views',
     category: 'Exterior',
-    programId: 'photoreal-exteriors',
+    serviceId: 'exterior-stills',
     year: '2026',
     image: '/src/assets/images/gallery_courtyard_pavilion_1795377166139.jpg',
     specs: {
@@ -107,17 +141,17 @@ export const RENDER_PROJECTS: RenderProject[] = [
       resolution: '8K',
     },
     breakdownNote:
-      'Constructed from CAD floor plans with layered board-formed concrete maps, warm soffit bounce fill, and physical sky atmospheric haze.',
+      'Built directly from architectural CAD drawings with bespoke board-formed concrete shaders, warm soffit bounce fill, and physical sky atmospheric haze.',
   },
   {
     id: 'cantonments-penthouse',
     title: 'Travertine & Smoked Oak Residence',
     location: 'Airport Residential, Accra',
-    artist: 'Ama Mensah-Bonsu',
-    authorGroup: 'Student Capstone',
-    cohortLabel: 'Interior Materiality · Cohort 11',
+    clientOrLead: 'Boutique Interior Development',
+    projectType: 'Commissioned',
+    scopeLabel: 'Interior Materiality · 6 Views',
     category: 'Interior',
-    programId: 'interior-materiality',
+    serviceId: 'interior-materiality',
     year: '2026',
     image: '/src/assets/images/gallery_penthouse_living_1795377166274.jpg',
     specs: {
@@ -127,17 +161,17 @@ export const RENDER_PROJECTS: RenderProject[] = [
       resolution: '8K',
     },
     breakdownNote:
-      'Focused on physical roughness calibration across honed travertine, linen upholstery, and smoked oak millwork using LightMix layers.',
+      'Calibrated physical roughness across honed travertine, linen upholstery, and smoked oak millwork with layered Corona LightMix mood passes.',
   },
   {
     id: 'accra-civic-atrium',
     title: 'Oculus Civic Art Atrium',
     location: 'Osu, Accra',
-    artist: 'B-Render Faculty Studio',
-    authorGroup: 'Faculty Work',
-    cohortLabel: 'Faculty Demonstration Study',
+    clientOrLead: 'B-Render Studio R&D',
+    projectType: 'Studio R&D',
+    scopeLabel: 'Real-Time Film & Atrium Stills',
     category: 'Civic',
-    programId: 'realtime-walkthroughs',
+    serviceId: 'realtime-walkthroughs',
     year: '2025',
     image: '/src/assets/images/gallery_cultural_museum_1795377165505.jpg',
     specs: {
@@ -147,17 +181,17 @@ export const RENDER_PROJECTS: RenderProject[] = [
       resolution: '8K',
     },
     breakdownNote:
-      'Used in Week 07 live critique to teach volumetric god-rays, museum acoustic baffle modeling, and real-time Lumen bounce accuracy.',
+      'Internal studio spatial study exploring volumetric oculus daylighting, acoustic timber baffle geometry, and real-time Lumen bounce fidelity.',
   },
   {
     id: 'labadi-cliff-suites',
     title: 'Nocturne Limestone Plunge Suite',
     location: 'Takoradi Coastline',
-    artist: 'Esi Yankey',
-    authorGroup: 'Student Capstone',
-    cohortLabel: 'ArchViz Foundations · Cohort 12',
+    clientOrLead: 'Coastal Hospitality Commission',
+    projectType: 'Commissioned',
+    scopeLabel: 'Twilight Hospitality · 3 Views',
     category: 'Hospitality',
-    programId: 'archviz-foundations',
+    serviceId: 'exterior-stills',
     year: '2026',
     image: '/src/assets/images/gallery_boutique_hotel_1795377166968.jpg',
     specs: {
@@ -167,195 +201,269 @@ export const RENDER_PROJECTS: RenderProject[] = [
       resolution: '8K',
     },
     breakdownNote:
-      'Balances cool coastal twilight sky against 2700K architectural cove illumination and crisp pool water caustics.',
+      'Balances cool coastal twilight sky against 2700K architectural cove illumination and crisp pool water caustics for pre-sales launch collateral.',
   },
 ];
 
-export const ACADEMY_PROGRAMS: AcademyProgram[] = [
+export const STUDIO_SERVICES: StudioServicePackage[] = [
   {
-    id: 'archviz-foundations',
+    id: 'exterior-stills',
     index: '01',
-    title: 'ArchViz Foundations',
-    duration: '6 Weeks · Live Cohort',
-    intakeDate: 'Starts Jan 19, 2027',
-    seatsRemaining: '6 / 14 Seats Open',
-    softwareStack: 'SketchUp · V-Ray 7 · Photoshop',
-    deliverables: [
-      'Clean CAD-to-3D Scene Setup',
-      'Two-Point Perspective Framing',
-      '2 Portfolio Exterior & Interior Stills',
-    ],
-    syllabus: [
-      { week: 'Weeks 1–2', topic: 'Architectural Modeling & Scale', outcome: 'Clean watertight shells from DWG plans' },
-      { week: 'Weeks 3–4', topic: 'Camera Composition & Daylight', outcome: 'Balanced natural sun and sky studies' },
-      { week: 'Weeks 5–6', topic: 'PBR Shaders & Post-Production', outcome: 'Final 4K/8K portfolio critique' },
-    ],
-  },
-  {
-    id: 'photoreal-exteriors',
-    index: '02',
-    title: 'Photoreal Exteriors & Lighting',
-    duration: '8 Weeks · Intensive',
-    intakeDate: 'Starts Feb 02, 2027',
-    seatsRemaining: '4 / 12 Seats Open',
+    title: 'Exterior Architectural Stills',
+    turnaround: '5–8 Business Days',
+    availability: 'Open for Commissions',
+    outputFormat: '8K TIFF & Layered EXR',
     softwareStack: '3ds Max · V-Ray 7 · Forest Pack',
     deliverables: [
-      'HDRI & Golden-Hour Atmosphere',
-      'Botanical Scattering & Context',
-      'Dusk & Daylight Hero Series',
+      'Clean CAD / BIM Geometry Integration',
+      'Daylight, Golden-Hour & Twilight Views',
+      '2 Consolidated Client Revision Rounds',
     ],
-    syllabus: [
-      { week: 'Weeks 1–2', topic: 'Site Context & Terrain Massing', outcome: 'Authentic coastal and urban surroundings' },
-      { week: 'Weeks 3–5', topic: 'Lighting Storytelling & HDRI', outcome: 'Dawn, noon, and blue-hour passes' },
-      { week: 'Weeks 6–8', topic: 'Vegetation & Crowd Integration', outcome: 'Competition-grade exterior presentation' },
+    workflowPhases: [
+      {
+        phase: 'Days 1–2',
+        title: 'CAD Audit & Camera Lock',
+        deliverable: 'Clay perspective previews for angle approval',
+      },
+      {
+        phase: 'Days 3–5',
+        title: 'Lighting, Foliage & Shaders',
+        deliverable: 'Full-color draft renders with site context',
+      },
+      {
+        phase: 'Days 6–8',
+        title: 'Revisions & 8K Mastering',
+        deliverable: 'Final color-graded 8K stills & print masters',
+      },
     ],
   },
   {
     id: 'interior-materiality',
-    index: '03',
-    title: 'Interior Materiality & Corona',
-    duration: '8 Weeks · Intensive',
-    intakeDate: 'Starts Feb 16, 2027',
-    seatsRemaining: '5 / 12 Seats Open',
+    index: '02',
+    title: 'Interior & Materiality Stills',
+    turnaround: '5–10 Business Days',
+    availability: 'Open for Commissions',
+    outputFormat: '8K TIFF & Color Passes',
     softwareStack: '3ds Max · Corona 12 · Marvelous',
     deliverables: [
-      'Physical Roughness & Imperfections',
-      'Soft Fabrics & Custom Millwork',
-      'LightMix Color-Graded Suite',
+      'Bespoke Millwork, Stone & Soft Fabrics',
+      'Physical Daylight & 2700K Practical Balance',
+      'LightMix Day-to-Evening Variants',
     ],
-    syllabus: [
-      { week: 'Weeks 1–3', topic: 'Bespoke Furniture & Drapery', outcome: 'High-detail joinery and cloth folds' },
-      { week: 'Weeks 4–6', topic: 'Natural Stone, Timber & Glass', outcome: 'Micro-roughness and anisotropic maps' },
-      { week: 'Weeks 7–8', topic: 'Corona LightMix & Film Grading', outcome: 'Editorial interior vignette sequence' },
+    workflowPhases: [
+      {
+        phase: 'Days 1–3',
+        title: 'Interior Modeling & FF&E Placement',
+        deliverable: 'Signed-off furniture & camera composition',
+      },
+      {
+        phase: 'Days 4–6',
+        title: 'Shader Calibration & Lighting',
+        deliverable: 'Material-accurate lighting drafts',
+      },
+      {
+        phase: 'Days 7–10',
+        title: 'Fine Styling & 8K Delivery',
+        deliverable: 'Final editorial interior image suite',
+      },
+    ],
+  },
+  {
+    id: 'masterplan-aerials',
+    index: '03',
+    title: 'Masterplan & Aerial Visualization',
+    turnaround: '7–12 Business Days',
+    availability: 'Booking Next Slot',
+    outputFormat: '8K–12K Print & Billboards',
+    softwareStack: '3ds Max · V-Ray 7 · GIS Terrain',
+    deliverables: [
+      'Contextual Urban & Topographic Massing',
+      'Elevated Drone & Bird’s-Eye Perspectives',
+      'Investor Deck & Planning Submission Masters',
+    ],
+    workflowPhases: [
+      {
+        phase: 'Days 1–4',
+        title: 'Terrain, Roads & Context Massing',
+        deliverable: 'Verified site footprint & aerial camera angles',
+      },
+      {
+        phase: 'Days 5–8',
+        title: 'Atmospheric Haze & Landscape Scatter',
+        deliverable: 'Detailed environmental draft plates',
+      },
+      {
+        phase: 'Days 9–12',
+        title: 'High-Res Rendering & Retouching',
+        deliverable: 'Large-format 12K billboard-ready files',
+      },
     ],
   },
   {
     id: 'realtime-walkthroughs',
     index: '04',
     title: 'Real-Time Walkthroughs & Film',
-    duration: '10 Weeks · Studio Lab',
-    intakeDate: 'Starts Mar 02, 2027',
-    seatsRemaining: '3 / 10 Seats Open',
+    turnaround: '3–5 Weeks',
+    availability: 'Limited Monthly Slots',
+    outputFormat: '4K ProRes & MP4 Film',
     softwareStack: 'Unreal Engine 5.5 · Lumen · Resolve',
     deliverables: [
       '60fps Interactive Lumen Walkthrough',
-      'Cinema Sequencer Camera Rigs',
-      '4K Sound-Scored Showreel Film',
+      'Architectural Cinema Camera Choreography',
+      'Color-Graded & Sound-Scored 4K Film',
     ],
-    syllabus: [
-      { week: 'Weeks 1–3', topic: 'Datasmith & Lumen GI Calibration', outcome: 'Real-time architectural lighting rig' },
-      { week: 'Weeks 4–7', topic: 'Cine Camera & Motion Choreography', outcome: 'Smooth architectural dolly sequences' },
-      { week: 'Weeks 8–10', topic: 'Movie Render Queue & Grading', outcome: 'Mastered 4K architectural film' },
+    workflowPhases: [
+      {
+        phase: 'Weeks 1–2',
+        title: 'Scene Optimization & Storyboard',
+        deliverable: 'Animatic camera path & Lumen lighting lock',
+      },
+      {
+        phase: 'Weeks 3–4',
+        title: 'Shader Polish & Foliage Motion',
+        deliverable: 'Full-sequence 1080p review cut',
+      },
+      {
+        phase: 'Week 5',
+        title: 'Movie Render Queue & Grading',
+        deliverable: 'Mastered 4K ProRes/MP4 architectural film',
+      },
     ],
   },
 ];
 
-export const FACULTY_MENTORS: FacultyMentor[] = [
+export const STUDIO_DIRECTORS: StudioDirector[] = [
   {
-    id: 'mentor-kofi',
+    id: 'director-kofi',
     initials: 'KO',
     name: 'Kofi Okyere',
     role: 'Principal Visualization Director',
     experience: '11 Years Practice',
     specialty: 'Exterior Lighting & Competition Direction',
-    bio: 'Leads studio commissions and oversees final portfolio critiques across civic, coastal residential, and competition tracks.',
+    bio: 'Directs flagship residential, civic, and international competition commissions from initial spatial framing to final 8K print mastering.',
   },
   {
-    id: 'mentor-nadia',
+    id: 'director-nadia',
     initials: 'NA',
     name: 'Nadia Appiah',
-    role: 'Lead Interior & Shader Instructor',
+    role: 'Lead Interior & Materiality Artist',
     experience: '8 Years Practice',
     specialty: 'Corona Materiality & Editorial Framing',
-    bio: 'Architectural interior specialist focused on physical stone, timber, and natural daylight calibration for hospitality studios.',
+    bio: 'Specializes in tactile stone, bespoke timber joinery, and natural daylight calibration for boutique hospitality and private residences.',
   },
   {
-    id: 'mentor-daniel',
+    id: 'director-daniel',
     initials: 'DT',
     name: 'Daniel Tetteh',
-    role: 'Real-Time & Film Lead',
+    role: 'Real-Time & Architectural Film Lead',
     experience: '9 Years Practice',
     specialty: 'Unreal Engine 5 & Camera Choreography',
-    bio: 'Directs real-time interactive walkthroughs and architectural film sequencing for international property developments.',
+    bio: 'Leads interactive Unreal Engine 5 environments and scored architectural launch films for property developers and urban masterplans.',
   },
 ];
 
-export const CRITIQUE_SESSIONS: CritiqueSession[] = [
+export const PRODUCTION_PIPELINE: ProductionStep[] = [
   {
-    id: 'critique-01',
-    date: 'Thu, Dec 10',
-    time: '18:00 GMT',
-    title: 'Exterior Daylight: Fixing Flat Architectural Shadows',
-    mentor: 'Kofi Okyere',
-    format: 'Live Open Critique · 60 Min',
-  },
-  {
-    id: 'critique-02',
-    date: 'Tue, Dec 15',
-    time: '18:00 GMT',
-    title: 'Calibrating Travertine & Smoked Oak Roughness',
-    mentor: 'Nadia Appiah',
-    format: 'Material Lab Breakdown · 45 Min',
-  },
-  {
-    id: 'critique-03',
-    date: 'Thu, Dec 17',
-    time: '18:00 GMT',
-    title: 'Portfolio Review Prep for Hiring Studios',
-    mentor: 'Daniel Tetteh',
-    format: 'Admissions Q&A · 60 Min',
-  },
-];
-
-export const STARTER_RESOURCES: StarterResource[] = [
-  {
-    id: 'res-lighting',
-    code: 'GUIDE 01',
-    title: 'Architectural Daylight & Blue-Hour Ratio Sheet',
-    category: 'Lighting Fundamentals',
+    id: 'step-brief',
+    step: 'STAGE 01',
+    title: 'Brief, CAD Audit & Angle Lock',
     summary:
-      'Exact exposure, sun elevation, and 2700K interior fill ratios we teach during Week 2 exterior critiques.',
+      'We inspect your Revit, Rhino, SketchUp, or DWG drawings and return clean perspective previews for composition sign-off.',
     checklist: [
-      'Keep sun angle between 14° and 26° for long structural shadow relief.',
-      'Set interior practical fill to 2700K–3000K against 6500K sky bounce.',
-      'Always validate exposure and shadow contrast before adding dense foliage or props.',
+      'Model geometry cleanup and real-world scale verification',
+      '2–3 camera framing options per view with focal length specs',
+      'Early structural sign-off before high-res shader passes begin',
     ],
   },
   {
-    id: 'res-framing',
-    code: 'GUIDE 02',
-    title: '24mm–35mm Two-Point Architectural Camera Checklist',
-    category: 'Composition',
+    id: 'step-lookdev',
+    step: 'STAGE 02',
+    title: 'Daylight, Atmosphere & Materiality',
     summary:
-      'Repeatable camera placement checklist for eliminating vertical distortion and anchoring foreground depth.',
+      'Custom PBR textures, regional vegetation, and physically accurate daylight or blue-hour balance aligned to your material schedule.',
     checklist: [
-      'Lock vertical tilt correction (shift) so structural columns stay plumb.',
-      'Position horizon line at one-third height for grounded human-eye scale.',
-      'Anchor one foreground tactile edge (step, parapet, or foliage shadow).',
+      'Matched to architectural material boards and finish specs',
+      'Two consolidated revision milestones for lighting and styling',
+      'Corona LightMix / EXR pass separation for clean control',
     ],
   },
   {
-    id: 'res-shaders',
-    code: 'GUIDE 03',
-    title: 'Physical Roughness Calibration for Stone & Timber',
-    category: 'Materiality',
+    id: 'step-delivery',
+    step: 'STAGE 03',
+    title: '8K Mastering & Commercial Licensing',
     summary:
-      'Real-world glossiness and IOR starting values so architectural surfaces catch grazing highlights naturally.',
+      'Final uncompressed stills and graded 4K films delivered ready for investor decks, planning boards, web, and large-format print.',
     checklist: [
-      'Never leave roughness at a flat uniform number—layer subtle 0.08 variation.',
-      'Keep honed travertine roughness in the 0.35–0.52 range with fine bump.',
-      'Use architectural glass IOR 1.52 with subtle green edge absorption.',
+      '8K PNG/TIFF stills plus 16-bit layered post-production masters',
+      'Perpetual worldwide project marketing license included',
+      'Optional native scene archive buyout or multi-party extensions',
     ],
   },
 ];
 
-export const CLIENT_COLLABORATORS = [
-  { name: 'Okyere & Partners', code: 'OP' },
-  { name: 'Duffy Spatial Lab', code: 'DS' },
-  { name: 'Mensah Atelier', code: 'MA' },
-  { name: 'Studio Kweku', code: 'SK' },
-  { name: 'Aburi Estates', code: 'AE' },
-  { name: 'Cantonments Design', code: 'CD' },
-  { name: 'Coastline Realty', code: 'CR' },
-  { name: 'Northstone Group', code: 'NG' },
+export const FAQ_ITEMS: FAQItem[] = [
+  {
+    id: 'faq-still-timeline',
+    category: 'Project Timelines',
+    question: 'How long does an architectural still visualization package take?',
+    answer:
+      'Standard exterior or interior packages (2 to 4 Hero Views) take 5 to 10 business days from receipt of final CAD/BIM drawings. Days 1–3 cover geometry cleanup and camera angle lock, Days 4–6 establish lighting and shaders, and Days 7–10 complete two consolidated revision rounds plus final 8K rendering.',
+    keyDetail: '5–10 Business Days · 2–4 Views',
+  },
+  {
+    id: 'faq-film-timeline',
+    category: 'Project Timelines',
+    question: 'What is the production schedule for an Unreal Engine 5 walkthrough or film?',
+    answer:
+      'Interactive Unreal Engine 5.5 walkthroughs and 4K scored architectural films require 3 to 5 weeks depending on site scale and interior joinery complexity. Weekly sign-offs occur at camera choreography, real-time Lumen lighting calibration, and Movie Render Queue mastering.',
+    keyDetail: '3–5 Weeks · Weekly Milestones',
+  },
+  {
+    id: 'faq-revisions',
+    category: 'Project Timelines',
+    question: 'How do revision rounds work without delaying launch deadlines?',
+    answer:
+      'Two structured revision rounds are built into every studio timeline. Camera angles and massing are signed off before high-resolution lighting passes begin, keeping later feedback focused cleanly on material warmth, planting density, and atmospheric color grading.',
+    keyDetail: '2 Consolidated Revision Rounds',
+  },
+  {
+    id: 'faq-rush-timeline',
+    category: 'Project Timelines',
+    question: 'Can B-Render accommodate urgent competition or planning deadlines?',
+    answer:
+      'Yes. For architectural competitions and tight investor presentations, we offer dedicated 72-hour express sprints with prioritized render-farm allocation once base CAD/3D geometry and material references are received.',
+    keyDetail: '72-Hr Competition Sprint',
+  },
+  {
+    id: 'faq-commercial-license',
+    category: 'Licensing & Rights',
+    question: 'What commercial usage rights come with commissioned studio renders?',
+    answer:
+      'Every completed studio commission includes a perpetual, worldwide Commercial Marketing License for the commissioning architecture firm or developer—covering web, pitch decks, planning submissions, print brochures, and social channels for that specific development.',
+    keyDetail: 'Perpetual Worldwide Project License',
+  },
+  {
+    id: 'faq-source-files',
+    category: 'Licensing & Rights',
+    question: 'Are native 3ds Max, Corona, V-Ray, or Unreal scene files included?',
+    answer:
+      'Standard delivery provides final 8K PNG/TIFF stills, 16-bit layered EXR/PSD post passes, and 4K ProRes/MP4 films. Native project scene archives and third-party asset transfer licenses remain proprietary by default, or can be added through a dedicated Source File Buyout.',
+    keyDetail: 'Final 8K / 4K Masters · Optional Buyout',
+  },
+  {
+    id: 'faq-cad-inputs',
+    category: 'Project Timelines',
+    question: 'What architectural files do we need to send before production begins?',
+    answer:
+      'We accept Revit (.rvt), Rhino (.3dm), SketchUp (.skp), Archicad, FBX, or 2D DWG floor plans and elevations alongside PDF finish schedules or mood references. If only 2D CAD drawings exist, our modeling team builds the 3D shell during Stage 01.',
+    keyDetail: 'Revit · Rhino · SketchUp · DWG',
+  },
+  {
+    id: 'faq-multiparty-license',
+    category: 'Licensing & Rights',
+    question: 'Can third-party brokers or joint-venture partners reuse the renders?',
+    answer:
+      'A standard license covers the primary commissioning studio or property developer. If external real estate brokerages, billboard campaigns, or joint-venture investors need independent reproduction rights, a Multi-Party Distribution Extension can be added prior to final delivery.',
+    keyDetail: 'Multi-Party Extension Available',
+  },
 ];

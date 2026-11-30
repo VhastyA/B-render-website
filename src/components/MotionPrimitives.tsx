@@ -25,7 +25,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-16 left-0 right-0 z-40 h-[2px] origin-left bg-[#9A7228] dark:bg-[#C69C4E] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-[#B8503F] pointer-events-none"
     />
   );
 }
@@ -33,7 +33,6 @@ export function ScrollProgressBar() {
 interface Tilt3DCardProps {
   children: ReactNode;
   className?: string;
-  maxTilt?: number;
 }
 
 export function Tilt3DCard({
@@ -48,7 +47,7 @@ export function Tilt3DCard({
   const rawGlowOpacity = useMotionValue(0);
   const glowOpacity = useSpring(rawGlowOpacity, { stiffness: 240, damping: 26 });
 
-  const sheenBackground = useMotionTemplate`radial-gradient(420px circle at ${rawGlowX}% ${rawGlowY}%, rgba(198, 156, 78, 0.14), transparent 65%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(420px circle at ${rawGlowX}% ${rawGlowY}%, rgba(184, 80, 63, 0.09), transparent 65%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || !cardRef.current) return;
@@ -74,8 +73,8 @@ export function Tilt3DCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.985 }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.99 }}
       transition={{ type: 'spring', stiffness: 320, damping: 26 }}
       className={`relative will-change-transform ${className}`}
     >
@@ -111,11 +110,11 @@ export function KineticReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24, clipPath: 'inset(0 0 100% 0)' }}
+      initial={{ opacity: 0, y: 20, clipPath: 'inset(0 0 100% 0)' }}
       whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{
-        duration: 0.55,
+        duration: 0.5,
         delay,
         ease: [0.16, 1, 0.3, 1],
       }}
@@ -133,7 +132,7 @@ export function ArchitecturalDivider({ className = '' }: { className?: string })
     return (
       <div
         aria-hidden="true"
-        className={`h-px w-full bg-black/10 dark:bg-white/10 ${className}`}
+        className={`h-[2px] w-full bg-[#B8503F] ${className}`}
       />
     );
   }
@@ -145,7 +144,7 @@ export function ArchitecturalDivider({ className = '' }: { className?: string })
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true, amount: 0.5 }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className={`h-px w-full origin-left bg-black/15 dark:bg-white/15 ${className}`}
+      className={`h-[2px] w-full origin-left bg-[#B8503F] ${className}`}
     />
   );
 }

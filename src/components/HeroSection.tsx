@@ -1,106 +1,150 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react';
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Quote,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  CLIENT_COLLABORATORS,
   HERO_RENDER,
   PageRoute,
-  RENDER_PROJECTS,
+  PartnerItem,
+  RenderProject,
+  ServiceScopeId,
+  StudioDirector,
+  TestimonialItem,
 } from '../data/projects';
-import {
-  ArchitecturalDivider,
-  KineticReveal,
-  Tilt3DCard,
-} from './MotionPrimitives';
+import { ArchitecturalDivider, KineticReveal } from './MotionPrimitives';
 import { ResilientImage } from './ResilientImage';
+import { TeamSection } from './TeamSection';
+import { TrustedBySection } from './TrustedBySection';
 
 interface HeroSectionProps {
   onNavigate: (page: PageRoute) => void;
+  onSelectServiceForCommission: (serviceId: ServiceScopeId) => void;
+  partners: PartnerItem[];
+  testimonials: TestimonialItem[];
+  projects: RenderProject[];
+  team: StudioDirector[];
 }
-
-const HERO_SLIDES = [
-  {
-    id: 'aburi-hero',
-    image: HERO_RENDER.image,
-    alt: HERO_RENDER.alt,
-    title: 'Aburi Horizon Villa Terrace',
-  },
-  ...RENDER_PROJECTS.map((project) => ({
-    id: project.id,
-    image: project.image,
-    alt: `${project.title} — ${project.location}`,
-    title: project.title,
-  })),
-];
 
 const SLIDE_INTERVAL_MS = 6800;
 
-export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const shouldReduceMotion = useReducedMotion();
-  const heroContainerRef = useRef<HTMLElement>(null);
+const PROCESS_STEPS = [
+  {
+    title: 'Contact',
+    body: 'Share your CAD drawings, Revit/Rhino/SketchUp models, or architectural brief. Our directors review scope, view count, and target launch dates to map out the exact deliverables.',
+  },
+  {
+    title: 'CAD Audit & Angle Lock',
+    body: 'Before shaders or foliage begin, we clean the 3D architectural geometry and return calibrated clay perspective previews so every camera focal length and framing is locked early.',
+  },
+  {
+    title: 'Your Proposal',
+    body: 'Every commission receives a tailored milestone schedule and transparent deliverable breakdown—covering camera angles, daylight studies, revision windows, and 8K mastering dates.',
+  },
+  {
+    title: 'Daylight & Materiality',
+    body: 'Our lookdev team translates your finish boards into physically accurate stone, timber, concrete, and glazing calibrated under natural daylight, golden-hour, or blue-hour atmospheres.',
+  },
+  {
+    title: 'Structured Revisions',
+    body: 'Two consolidated review milestones keep feedback focused and predictable—refining landscape scatter, interior styling, Kelvin lighting balance, and atmospheric contrast.',
+  },
+  {
+    title: '8K Delivery & Licensing',
+    body: 'Receive uncompressed 8K stills, layered 16-bit EXR post passes, or graded 4K Unreal Engine films with full commercial marketing rights ready for investor decks and press.',
+  },
+];
 
-  const { scrollYProgress } = useScroll({
-    target: heroContainerRef,
-    offset: ['start start', 'end start'],
-  });
-  const heroParallaxY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    shouldReduceMotion ? ['0%', '0%'] : ['0%', '12%']
+export function HeroSection({
+  onNavigate,
+  onSelectServiceForCommission,
+  partners,
+  testimonials,
+  projects,
+  team,
+}: HeroSectionProps) {
+  const heroSlides = useMemo(
+    () => [
+      {
+        id: 'aburi-hero',
+        image: HERO_RENDER.image,
+        alt: HERO_RENDER.alt,
+        title: 'Aburi Horizon Villa',
+        location: 'Aburi Ridge · Private Coastal Commission',
+        serviceId: 'exterior-stills' as ServiceScopeId,
+      },
+      ...projects.map((project) => ({
+        id: project.id,
+        image: project.image,
+        alt: `${project.title} — ${project.location}`,
+        title: project.title,
+        location: `${project.location} · ${project.projectType}`,
+        serviceId: project.serviceId,
+      })),
+    ],
+    [projects]
   );
-  const heroParallaxScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    shouldReduceMotion ? [1, 1] : [1, 1.06]
-  );
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
+  const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    HERO_SLIDES.forEach((slide) => {
+    heroSlides.forEach((slide) => {
       const img = new Image();
       img.src = slide.image;
     });
-  }, []);
+  }, [heroSlides]);
 
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveIndex((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
-  const currentSlide = HERO_SLIDES[activeIndex];
-  const featuredPair = [RENDER_PROJECTS[0], RENDER_PROJECTS[2]];
+  const safeIndex = activeIndex % heroSlides.length;
+  const currentSlide = heroSlides[safeIndex] ?? heroSlides[0];
+  const showcaseProjects = useMemo(() => projects.slice(0, 4), [projects]);
+
+  const toggleAccordion = (key: string) => {
+    setOpenAccordion((prev) => (prev === key ? null : key));
+  };
+
+  const visibleTestimonials = useMemo(() => {
+    if (testimonials.length === 0) return [];
+    const count = Math.min(4, testimonials.length);
+    const items: TestimonialItem[] = [];
+    for (let i = 0; i < count; i += 1) {
+      items.push(testimonials[(testimonialIdx + i) % testimonials.length]);
+    }
+    return items;
+  }, [testimonials, testimonialIdx]);
 
   return (
-    <div className="bg-white dark:bg-[#0B0C0E] transition-colors duration-200">
-      {/* 1. Full-width unobstructed automatically transitioning architectural render showcase */}
-      <section
-        ref={heroContainerRef}
-        className="w-full border-b border-black/10 dark:border-white/10 bg-[#EFECE6] dark:bg-[#121417] overflow-hidden"
-      >
-        <motion.div
-          style={{ y: heroParallaxY, scale: heroParallaxScale }}
-          className="relative aspect-[16/9] max-h-[76vh] w-full overflow-hidden will-change-transform"
-        >
+    <div className="bg-white dark:bg-[#111214] transition-colors duration-200">
+      {/* 1. Full-Bleed Architectural Hero Banner */}
+      <section className="relative w-full overflow-hidden bg-[#141414]">
+        <div className="relative h-[72vh] min-h-[480px] max-h-[820px] w-full overflow-hidden">
           <AnimatePresence mode="sync" initial={false}>
             <motion.div
               key={currentSlide.id}
               initial={{
                 opacity: 0,
-                scale: shouldReduceMotion ? 1 : 1.045,
+                scale: shouldReduceMotion ? 1 : 1.035,
               }}
               animate={{
                 opacity: 1,
                 scale: 1,
                 transition: {
                   opacity: {
-                    duration: shouldReduceMotion ? 0.3 : 2.2,
+                    duration: shouldReduceMotion ? 0.3 : 2.0,
                     ease: 'easeInOut',
                   },
                   scale: {
@@ -112,7 +156,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               exit={{
                 opacity: 0,
                 transition: {
-                  duration: shouldReduceMotion ? 0.3 : 2.2,
+                  duration: shouldReduceMotion ? 0.3 : 2.0,
                   ease: 'easeInOut',
                 },
               }}
@@ -121,182 +165,427 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <ResilientImage
                 src={currentSlide.image}
                 alt={currentSlide.alt}
-                fallbackTitle={`B-Render Architectural Academy — ${currentSlide.title}`}
+                fallbackTitle={`B-Render Portfolio — ${currentSlide.title}`}
                 className="h-full w-full object-cover object-center"
                 priority
               />
             </motion.div>
           </AnimatePresence>
-        </motion.div>
-      </section>
 
-      {/* 2. Two-column editorial academy statement band */}
-      <section className="mx-auto max-w-[1320px] px-6 py-16 lg:px-10 lg:py-24">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <KineticReveal>
-              <h1 className="text-base font-normal leading-relaxed text-[#141414] dark:text-[#F4F2ED]">
-                B-Render Architectural Studio &amp; Academy trains architects and 3D artists in
-                studio-grade visualization.
-              </h1>
-            </KineticReveal>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/10"
+          />
 
-            <KineticReveal delay={0.08}>
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <motion.button
-                  type="button"
-                  whileHover={{ x: 5 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                  onClick={() => onNavigate('services')}
-                  className="inline-block border-b border-[#141414] dark:border-[#C69C4E] pb-0.5 text-sm font-medium text-[#141414] dark:text-[#C69C4E] transition-colors hover:border-[#9A7228] hover:text-[#9A7228] dark:hover:text-[#F4F2ED] cursor-pointer"
-                >
-                  Explore Programs
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  whileHover={{ x: 5 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                  onClick={() => onNavigate('contact')}
-                  className="inline-block border-b border-black/30 dark:border-white/30 pb-0.5 text-sm font-medium text-[#5E5B54] dark:text-[#9E9A90] transition-colors hover:border-[#9A7228] hover:text-[#141414] dark:hover:text-[#F4F2ED] cursor-pointer"
-                >
-                  Apply / Portfolio Review
-                </motion.button>
+          {/* Bottom Stage Bar: Title + Outline-Only Apply Now CTA + Slide Controls */}
+          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-6 pb-8 sm:px-10 sm:pb-12 lg:px-14">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[44px]">
+                  {currentSlide.title}
+                </h1>
+                <p className="mt-1.5 text-xs sm:text-sm text-white/85">
+                  {currentSlide.location}
+                </p>
               </div>
-            </KineticReveal>
-          </div>
 
-          <KineticReveal
-            delay={0.12}
-            className="md:col-span-7 md:pl-8 space-y-5 text-sm leading-relaxed text-[#5E5B54] dark:text-[#9E9A90]"
-          >
-            <p>
-              Taught directly by practicing visualization directors, our cohorts bridge architectural
-              design intent with photorealistic still imagery, real-time walkthroughs, and editorial
-              lighting critique.
-            </p>
-            <p>
-              Small 10–14 person cohorts ensure every student graduates with portfolio-ready
-              architectural breakdowns built to international studio standards.
-            </p>
-          </KineticReveal>
-        </div>
-      </section>
-
-      {/* 3. "Student & Studio Works" + 50/50 Side-by-side architectural renders */}
-      <section className="pt-4">
-        <div className="mx-auto max-w-[1320px] px-6 pb-6 lg:px-10">
-          <KineticReveal>
-            <motion.button
-              type="button"
-              whileHover={{ x: 5 }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-              onClick={() => onNavigate('work')}
-              className="border-b border-[#141414] dark:border-[#C69C4E] pb-0.5 text-sm font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:text-[#9A7228] dark:hover:text-[#C69C4E] cursor-pointer"
-            >
-              Student &amp; Faculty Works
-            </motion.button>
-          </KineticReveal>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 border-y border-black/10 dark:border-white/10">
-          {featuredPair.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 0.55,
-                delay: idx * 0.12,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className={idx === 0 ? 'md:border-r md:border-black/10 dark:md:border-white/10' : ''}
-            >
-              <Tilt3DCard className="h-full">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onNavigate('work')}
-                  className="group relative aspect-[4/3] w-full overflow-hidden text-left cursor-pointer block"
-                  aria-label={`View ${project.title}`}
+                  onClick={() =>
+                    setActiveIndex(
+                      (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
+                    )
+                  }
+                  aria-label="Previous render"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
                 >
-                  <ResilientImage
-                    src={project.image}
-                    alt={project.title}
-                    fallbackTitle={project.title}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-                  />
-                  <div className="absolute bottom-5 left-6 right-6 transition-transform duration-300 group-hover:translate-x-2">
-                    <div className="text-xs text-[#E4C27A] font-medium">
-                      {project.authorGroup} · {project.artist}
-                    </div>
-                    <div className="mt-0.5 text-sm font-medium text-white">
-                      {project.title}
-                    </div>
-                  </div>
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
-              </Tilt3DCard>
-            </motion.div>
-          ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIndex((prev) => (prev + 1) % heroSlides.length)
+                  }
+                  aria-label="Next render"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() =>
+                    onSelectServiceForCommission(currentSlide.serviceId)
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-2 border border-white/85 bg-transparent px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Apply Now</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </motion.button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. "About & Faculty" & "Hiring Partners & Alumni Studios" band */}
-      <section className="mx-auto max-w-[1320px] px-6 py-16 lg:px-10 lg:py-24">
-        <KineticReveal>
-          <motion.button
-            type="button"
-            whileHover={{ x: 5 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-            onClick={() => onNavigate('about')}
-            className="border-b border-[#141414] dark:border-[#C69C4E] pb-0.5 text-sm font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:text-[#9A7228] dark:hover:text-[#C69C4E] cursor-pointer"
-          >
-            Faculty &amp; Outcomes
-          </motion.button>
-        </KineticReveal>
+      {/* 2. Centered Editorial Statement & Client Testimonials */}
+      <section className="bg-white dark:bg-[#111214] py-16 sm:py-24 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="mx-auto max-w-4xl text-center">
+            <KineticReveal>
+              <h2 className="text-2xl font-bold tracking-tight text-[#EB6B11] sm:text-4xl lg:text-[40px] lg:leading-[1.18]">
+                Precision by Design. Renders like none other.
+                <br />
+                Photorealistic Visualization with Purpose.
+              </h2>
+              <p className="mt-2 text-2xl font-normal tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-3xl lg:text-[36px] lg:leading-[1.2]">
+                Crafted to align with your architecture—and the light around it.
+              </p>
+            </KineticReveal>
 
-        <ArchitecturalDivider className="mt-10" />
+            <h3 className="mt-7 text-base font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-lg">
+              What Our Clients Say
+            </h3>
+          </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-12 md:items-start">
-          <KineticReveal className="md:col-span-4">
-            <h2 className="text-xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED]">
-              Hiring Partners &amp; Alumni Studios
-            </h2>
-          </KineticReveal>
+          <div className="mt-10">
+            {testimonials.length === 0 ? (
+              <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-4 rounded-xl border border-black/10 dark:border-white/15 bg-[#FAFAFA] dark:bg-[#17181C] px-6 py-6 sm:flex-row sm:items-center">
+                <div>
+                  <div className="text-sm font-bold text-[#141414] dark:text-[#F4F2ED]">
+                    No Client Testimonials Published Yet
+                  </div>
+                  <p className="mt-1 text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
+                    Client quotes and project reviews added in the Admin Portal appear here.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('admin')}
+                  className="inline-flex min-h-[38px] items-center gap-2 border border-black/20 dark:border-white/20 px-4 py-1.5 text-xs font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Add Testimonial in Admin</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="relative flex items-center gap-4">
+                  <div
+                    className={`grid flex-1 gap-5 ${
+                      visibleTestimonials.length === 1
+                        ? 'mx-auto max-w-xl grid-cols-1'
+                        : visibleTestimonials.length === 2
+                        ? 'mx-auto max-w-4xl grid-cols-1 md:grid-cols-2'
+                        : visibleTestimonials.length === 3
+                        ? 'grid-cols-1 md:grid-cols-3'
+                        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                    }`}
+                  >
+                    {visibleTestimonials.map((item) => {
+                      const initials = item.clientName
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((part) => part[0]?.toUpperCase() ?? '')
+                        .join('');
 
-          <div className="md:col-span-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
-            {CLIENT_COLLABORATORS.map((client, idx) => (
+                      return (
+                        <article
+                          key={item.id}
+                          className="flex flex-col justify-between rounded-xl border border-black/8 dark:border-white/12 bg-[#FAFAFA] dark:bg-[#17181C] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
+                        >
+                          <div>
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] text-xs font-bold text-white">
+                                {initials || 'BR'}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-bold text-[#141414] dark:text-[#F4F2ED]">
+                                  {item.clientName}
+                                </div>
+                                <div className="truncate text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
+                                  {item.clientRole || item.projectTitle}
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="mt-4 text-xs leading-relaxed text-[#2B2B2B] dark:text-[#D6D6D6]">
+                              &ldquo;{item.quote}&rdquo;
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-black/8 dark:border-white/10 pt-3 text-[11px] font-medium text-[#B8503F] dark:text-[#EB6B11]">
+                            <span className="truncate">{item.projectTitle}</span>
+                            <Quote className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {testimonials.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTestimonialIdx((prev) => (prev + 1) % testimonials.length)
+                      }
+                      aria-label="Next testimonial"
+                      className="hidden sm:inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#9E9E9E]/75 text-white transition-colors hover:bg-[#141414] dark:bg-white/20 dark:hover:bg-[#EB6B11] cursor-pointer"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                {testimonials.length > 1 && (
+                  <div className="mt-6 flex items-center justify-center gap-2">
+                    {testimonials.map((t, idx) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTestimonialIdx(idx)}
+                        aria-label={`Show testimonial ${idx + 1}`}
+                        className={`h-2 w-2 rounded-full transition-colors cursor-pointer ${
+                          testimonialIdx % testimonials.length === idx
+                            ? 'bg-[#141414] dark:bg-[#EB6B11]'
+                            : 'bg-black/20 dark:bg-white/25 hover:bg-black/40'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. 2-Column Architectural Portfolio Grid with Hairline Accordions */}
+      <section className="bg-white dark:bg-[#111214] pb-16 sm:pb-24 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          {showcaseProjects.length === 0 ? (
+            <div className="rounded-[20px] border border-black/10 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#17181C] p-8 text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
+              No portfolio works published yet. Add projects in the Admin Portal.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
+              {showcaseProjects.map((project, idx) => {
+                const specKey = `${project.id}-specs`;
+                const notesKey = `${project.id}-notes`;
+                const specsOpen = openAccordion === specKey;
+                const notesOpen = openAccordion === notesKey;
+
+                return (
+                  <motion.article
+                    key={project.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: idx * 0.06,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="flex flex-col"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('work')}
+                      aria-label={`Inspect ${project.title}`}
+                      className="group aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#EAEAEA] dark:bg-[#17181C] text-left cursor-pointer"
+                    >
+                      <ResilientImage
+                        src={project.image}
+                        alt={project.title}
+                        fallbackTitle={project.title}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                      />
+                    </button>
+
+                    <h2 className="mt-5 text-xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-2xl">
+                      {project.title}
+                    </h2>
+
+                    <div className="mt-4 border-t border-black/15 dark:border-white/15">
+                      {/* Accordion Row 1: Technical Specifications */}
+                      <div className="border-b border-black/15 dark:border-white/15">
+                        <button
+                          type="button"
+                          onClick={() => toggleAccordion(specKey)}
+                          aria-expanded={specsOpen}
+                          className="flex w-full items-center justify-between py-3.5 text-left text-sm font-normal text-[#141414] dark:text-[#F4F2ED] transition-colors hover:text-[#B8503F] dark:hover:text-[#EB6B11] cursor-pointer"
+                        >
+                          <span>Technical Specifications</span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                              specsOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {specsOpen && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="pb-4 text-xs leading-relaxed text-[#5A5A5A] dark:text-[#9E9E9E]">
+                                {project.category} · {project.location} ·{' '}
+                                {project.specs.engine} · {project.specs.lens} ·{' '}
+                                {project.specs.lighting} · {project.specs.resolution}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      {/* Accordion Row 2: Production & Scope */}
+                      <div className="border-b border-black/15 dark:border-white/15">
+                        <button
+                          type="button"
+                          onClick={() => toggleAccordion(notesKey)}
+                          aria-expanded={notesOpen}
+                          className="flex w-full items-center justify-between py-3.5 text-left text-sm font-normal text-[#141414] dark:text-[#F4F2ED] transition-colors hover:text-[#B8503F] dark:hover:text-[#EB6B11] cursor-pointer"
+                        >
+                          <span>Production &amp; Scope</span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                              notesOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {notesOpen && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="space-y-2 pb-4 text-xs leading-relaxed text-[#5A5A5A] dark:text-[#9E9E9E]">
+                                <p>{project.breakdownNote}</p>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onSelectServiceForCommission(project.serviceId)
+                                  }
+                                  className="inline-flex items-center gap-1 font-medium text-[#B8503F] dark:text-[#EB6B11] hover:underline cursor-pointer"
+                                >
+                                  <span>Request Similar Scope</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-10 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('work')}
+              className="inline-flex items-center gap-1.5 border-b border-[#141414] dark:border-[#F4F2ED] pb-0.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
+            >
+              <span>View Full Portfolio</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Architectural Terracotta Rule + "Our Process. Start to Finish." */}
+      <ArchitecturalDivider />
+
+      <section className="bg-[#F5F5F5] dark:bg-[#16181C] py-16 sm:py-24 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="grid grid-cols-1 gap-6 text-center md:grid-cols-2">
+            <KineticReveal>
+              <h2 className="text-3xl font-normal tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-5xl">
+                Our Process.
+              </h2>
+            </KineticReveal>
+            <KineticReveal delay={0.08}>
+              <h2 className="text-3xl font-normal tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-5xl">
+                Start to Finish.
+              </h2>
+            </KineticReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Deep Charcoal 6-Block Process Section */}
+      <section className="border-t-2 border-[#B8503F] bg-[#1B1B1B] py-20 text-[#F4F2ED]">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="grid grid-cols-1 gap-x-12 gap-y-14 md:grid-cols-3">
+            {PROCESS_STEPS.map((step, idx) => (
               <motion.div
-                key={client.name}
-                initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
+                key={step.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.4,
                   delay: idx * 0.06,
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
-                <Tilt3DCard>
-                  <div className="flex flex-col items-start justify-center border border-black/10 dark:border-white/10 bg-[#F7F6F3] dark:bg-[#121417] px-4 py-5 transition-colors hover:border-[#9A7228]/60 dark:hover:border-[#C69C4E]/60">
-                    <span className="text-lg font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED]">
-                      {client.code}
-                    </span>
-                    <span className="mt-1 text-xs text-[#5E5B54] dark:text-[#9E9A90]">
-                      {client.name}
-                    </span>
-                  </div>
-                </Tilt3DCard>
+                <h3 className="text-2xl font-normal tracking-tight text-white">
+                  {step.title}
+                </h3>
+                <p className="mt-4 text-sm leading-relaxed text-[#D6D6D6]">
+                  {step.body}
+                </p>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Studio Team & Members on Home */}
+      <TeamSection team={team} />
+
+      {/* 7. Static Trusted By Partnerships on Home */}
+      <TrustedBySection partners={partners} onNavigate={onNavigate} />
+
+      {/* 8. Full-Bleed Sage-Olive CTA Band */}
+      <section className="bg-[#7D8477] dark:bg-[#41473C] py-24 sm:py-28 text-white transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="max-w-2xl">
+            <KineticReveal>
+              <h2 className="text-3xl font-normal leading-[1.12] tracking-tight text-white sm:text-5xl">
+                Let&apos;s Visualize Something Great Together
+              </h2>
+            </KineticReveal>
+            <p className="mt-5 text-sm leading-relaxed text-white/90 sm:text-base">
+              We&apos;re ready to start a new collaboration with you. Share your CAD
+              drawings or project brief and we&apos;ll prepare a custom production
+              schedule.
+            </p>
+
+            <button
+              type="button"
+              onClick={() =>
+                onSelectServiceForCommission('exterior-stills')
+              }
+              className="mt-10 inline-flex min-h-[52px] items-center justify-center rounded-none bg-white px-12 py-3.5 text-sm font-medium text-[#141414] transition-colors hover:bg-[#F2F2F2] cursor-pointer"
+            >
+              Apply Now
+            </button>
           </div>
         </div>
       </section>

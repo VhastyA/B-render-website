@@ -1,64 +1,70 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ACADEMY_PROGRAMS, ServiceScopeId } from '../data/projects';
+import { FAQItem, ServiceScopeId, StudioServicePackage } from '../data/projects';
 import { ArchitecturalDivider, KineticReveal } from './MotionPrimitives';
+import { FAQSection } from './FAQSection';
 
 interface BookingSectionProps {
+  services: StudioServicePackage[];
+  faqs: FAQItem[];
   preselectedService: ServiceScopeId;
   referenceProjectTitle: string | null;
 }
 
-type InquiryType = 'cohort-application' | 'portfolio-review' | 'studio-commission';
+type InquiryType = 'still-visualization' | 'film-realtime' | 'competition-retainer';
 
-interface ApplicationReceipt {
+interface CommissionReceipt {
   referenceId: string;
   inquiryType: InquiryType;
   fullName: string;
   email: string;
-  experienceLevel: string;
-  programTitle: string;
-  portfolioUrl?: string;
+  firmName: string;
+  serviceTitle: string;
+  referenceUrl?: string;
   preferredDate: string;
-  cohortIntake: string;
+  turnaroundEstimate: string;
 }
 
-const EXPERIENCE_LEVELS = [
-  'Architecture Student',
-  'Practicing Architect',
-  '3D Artist / Generalist',
-  'Studio / Corporate Team',
+const CLIENT_TYPES = [
+  'Architecture Practice',
+  'Real Estate Developer',
+  'Interior Design Studio',
+  'Hospitality / Brand',
+  'Private Client',
 ];
 
 export function BookingSection({
+  services,
+  faqs,
   preselectedService,
   referenceProjectTitle,
 }: BookingSectionProps) {
-  const [inquiryType, setInquiryType] = useState<InquiryType>('cohort-application');
+  const [inquiryType, setInquiryType] = useState<InquiryType>('still-visualization');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [experienceLevel, setExperienceLevel] = useState(EXPERIENCE_LEVELS[1]);
-  const [programId, setProgramId] = useState<ServiceScopeId>(preselectedService);
-  const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [firmName, setFirmName] = useState(CLIENT_TYPES[0]);
+  const [serviceId, setServiceId] = useState<ServiceScopeId>(preselectedService);
+  const [referenceUrl, setReferenceUrl] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [receipt, setReceipt] = useState<ApplicationReceipt | null>(null);
+  const [receipt, setReceipt] = useState<CommissionReceipt | null>(null);
 
   useEffect(() => {
-    setProgramId(preselectedService);
+    setServiceId(preselectedService);
   }, [preselectedService]);
 
   useEffect(() => {
     if (referenceProjectTitle) {
-      setNotes(`Inspired by: ${referenceProjectTitle}`);
+      setNotes(`Reference style: ${referenceProjectTitle}`);
     }
   }, [referenceProjectTitle]);
 
-  const selectedProgram = useMemo(
-    () => ACADEMY_PROGRAMS.find((p) => p.id === programId) ?? ACADEMY_PROGRAMS[0],
-    [programId]
+  const selectedService = useMemo(
+    () => services.find((s) => s.id === serviceId) ?? services[0],
+    [services, serviceId]
   );
 
   const minDate = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -69,7 +75,7 @@ export function BookingSection({
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
-    const trimmedPortfolio = portfolioUrl.trim();
+    const trimmedReference = referenceUrl.trim();
 
     if (!trimmedName) {
       setErrorMsg('Please enter your full name.');
@@ -79,49 +85,49 @@ export function BookingSection({
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (trimmedPortfolio) {
+    if (trimmedReference) {
       try {
-        const parsed = new URL(trimmedPortfolio);
+        const parsed = new URL(trimmedReference);
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
           throw new Error('Invalid protocol');
         }
       } catch {
-        setErrorMsg('Portfolio link must start with https:// or http://.');
+        setErrorMsg('Brief or CAD link must start with https:// or http://.');
         return;
       }
     }
     if (!preferredDate) {
-      setErrorMsg('Please select a preferred review or cohort call date.');
+      setErrorMsg('Please select a target delivery or consultation date.');
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/applications', {
+      const response = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           inquiryType,
           fullName: trimmedName,
           email: trimmedEmail,
-          experienceLevel,
-          programTitle: selectedProgram.title,
-          portfolioUrl: trimmedPortfolio,
+          firmName,
+          serviceTitle: selectedService?.title ?? 'Exterior Architectural Stills',
+          referenceUrl: trimmedReference,
           preferredDate,
           notes: notes.trim(),
-          cohortIntake: selectedProgram.intakeDate,
+          turnaroundEstimate: selectedService?.turnaround ?? '5–8 Business Days',
         }),
       });
 
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Unable to submit application.');
+        throw new Error(data.error || 'Unable to submit project inquiry.');
       }
 
-      setReceipt(data as ApplicationReceipt);
+      setReceipt(data as CommissionReceipt);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to submit application.');
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to submit project inquiry.');
     } finally {
       setIsSubmitting(false);
     }
@@ -132,93 +138,95 @@ export function BookingSection({
     setErrorMsg(null);
     setFullName('');
     setEmail('');
-    setPortfolioUrl('');
+    setReferenceUrl('');
     setNotes('');
   };
 
   const inquiryLabel =
-    inquiryType === 'portfolio-review'
-      ? 'Portfolio Review Call'
-      : inquiryType === 'studio-commission'
-      ? 'Corporate / Studio Training'
-      : 'Cohort Application';
+    inquiryType === 'film-realtime'
+      ? 'Film & Real-Time Inquiry'
+      : inquiryType === 'competition-retainer'
+      ? 'Competition / Retainer Brief'
+      : 'Project Inquiry';
 
   return (
-    <section className="bg-[#F7F6F3] dark:bg-[#0B0C0E] py-14 lg:py-20 transition-colors duration-200">
-      <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
+    <section className="bg-white dark:bg-[#111214] py-16 lg:py-24 transition-colors duration-200">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <KineticReveal>
-            <h1 className="text-2xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-3xl">
-              Admissions &amp; Portfolio Review
+            <div className="text-xs font-bold uppercase tracking-wider text-[#B8503F] dark:text-[#EB6B11]">
+              Start a Commission
+            </div>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-4xl">
+              Commission &amp; Project Inquiry
             </h1>
           </KineticReveal>
-          <span className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">
-            admissions@brenderacademy.com
+          <span className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
+            studio@brenderstudio.com
           </span>
         </div>
 
-        <ArchitecturalDivider className="mt-6" />
+        <ArchitecturalDivider className="mt-8" />
 
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 border border-black/15 dark:border-white/15 bg-white dark:bg-[#121417] p-6 sm:p-10"
+          className="mt-10 rounded-[20px] border border-black/12 dark:border-white/15 bg-[#FAFAFA] dark:bg-[#17181C] p-6 sm:p-10"
         >
           <AnimatePresence mode="wait">
             {receipt ? (
               <motion.div
-                key="application-receipt"
+                key="commission-receipt"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="space-y-6"
               >
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A7228] dark:text-[#C69C4E]">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B8503F] dark:text-[#EB6B11]">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Application Received · {receipt.referenceId}</span>
+                  <span>Project Brief Received · {receipt.referenceId}</span>
                 </div>
 
                 <dl className="grid grid-cols-1 gap-4 border-y border-black/10 dark:border-white/10 py-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <dt className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">Applicant</dt>
+                    <dt className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">Client</dt>
                     <dd className="mt-1 font-medium text-[#141414] dark:text-[#F4F2ED]">
                       {receipt.fullName}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">Program Track</dt>
+                    <dt className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">Render Scope</dt>
                     <dd className="mt-1 font-medium text-[#141414] dark:text-[#F4F2ED]">
-                      {receipt.programTitle}
+                      {receipt.serviceTitle}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">Intake</dt>
+                    <dt className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">Est. Turnaround</dt>
                     <dd className="mt-1 font-medium text-[#141414] dark:text-[#F4F2ED]">
-                      {receipt.cohortIntake}
+                      {receipt.turnaroundEstimate}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">Review Date</dt>
+                    <dt className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">Target Date</dt>
                     <dd className="mt-1 font-medium text-[#141414] dark:text-[#F4F2ED] tabular-nums">
                       {receipt.preferredDate}
                     </dd>
                   </div>
                 </dl>
 
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.97 }}
                   onClick={resetForm}
-                  className="min-h-[44px] border border-black/20 dark:border-white/20 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#9A7228] dark:hover:border-[#C69C4E] hover:text-[#9A7228] dark:hover:text-[#C69C4E] cursor-pointer"
+                  className="min-h-[44px] border border-[#141414] dark:border-white/25 bg-white dark:bg-[#111214] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
                 >
-                  Submit Another Inquiry
-                </motion.button>
+                  Submit Another Brief
+                </button>
               </motion.div>
             ) : (
               <motion.form
-                key="application-form"
+                key="commission-form"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -229,15 +237,15 @@ export function BookingSection({
               >
                 {/* Mode Selector */}
                 <div
-                  className="inline-flex flex-wrap items-center gap-1 border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] p-1"
+                  className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-black/10 dark:border-white/15 bg-white dark:bg-[#111214] p-1"
                   role="tablist"
-                  aria-label="Application type"
+                  aria-label="Commission type"
                 >
                   {(
                     [
-                      { id: 'cohort-application', label: 'Cohort Application' },
-                      { id: 'portfolio-review', label: '1-on-1 Portfolio Review' },
-                      { id: 'studio-commission', label: 'Team / Studio Training' },
+                      { id: 'still-visualization', label: 'Still Visualization' },
+                      { id: 'film-realtime', label: 'Film & Real-Time' },
+                      { id: 'competition-retainer', label: 'Competition / Studio Retainer' },
                     ] as const
                   ).map((mode) => {
                     const active = inquiryType === mode.id;
@@ -248,20 +256,13 @@ export function BookingSection({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setInquiryType(mode.id)}
-                        className={`relative min-h-[36px] px-4 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`min-h-[36px] rounded-md px-4 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
-                            ? 'text-[#0B0C0E]'
-                            : 'text-[#5E5B54] dark:text-[#9E9A90] hover:text-[#141414] dark:hover:text-[#F4F2ED]'
+                            ? 'bg-[#1B1B1B] dark:bg-[#B8503F] text-white'
+                            : 'text-[#5A5A5A] dark:text-[#9E9E9E] hover:text-[#141414] dark:hover:text-[#F4F2ED]'
                         }`}
                       >
-                        {active && (
-                          <motion.span
-                            layoutId="admissionsTypeTab"
-                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 bg-[#C69C4E]"
-                          />
-                        )}
-                        <span className="relative z-10">{mode.label}</span>
+                        {mode.label}
                       </button>
                     );
                   })}
@@ -276,9 +277,9 @@ export function BookingSection({
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                       role="alert"
-                      className="flex items-center gap-2.5 border border-[#B84A2E]/60 bg-[#5C220E]/15 dark:bg-[#5C220E]/40 px-4 py-3 text-xs font-medium text-[#752C13] dark:text-[#F4F2ED]"
+                      className="flex items-center gap-2.5 rounded-lg border border-[#B8503F]/60 bg-[#B8503F]/10 px-4 py-3 text-xs font-medium text-[#8C2B1C] dark:text-[#F4F2ED]"
                     >
-                      <AlertCircle className="h-4 w-4 shrink-0 text-[#B84A2E] dark:text-[#E58A6E]" />
+                      <AlertCircle className="h-4 w-4 shrink-0 text-[#B8503F]" />
                       <span>{errorMsg}</span>
                     </motion.div>
                   )}
@@ -288,7 +289,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="apply-name"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
                       Full Name *
                     </label>
@@ -299,14 +300,14 @@ export function BookingSection({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Full Name"
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5E5B54]/60 dark:placeholder:text-[#9E9A90]/50 focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5A5A5A]/60 focus:border-[#B8503F] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="apply-email"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
                       Email Address *
                     </label>
@@ -316,25 +317,25 @@ export function BookingSection({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@studio.com"
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5E5B54]/60 dark:placeholder:text-[#9E9A90]/50 focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                      placeholder="name@practice.com"
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5A5A5A]/60 focus:border-[#B8503F] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="apply-experience"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      htmlFor="apply-client-type"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
-                      Background / Experience
+                      Organization / Practice
                     </label>
                     <select
-                      id="apply-experience"
-                      value={experienceLevel}
-                      onChange={(e) => setExperienceLevel(e.target.value)}
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                      id="apply-client-type"
+                      value={firmName}
+                      onChange={(e) => setFirmName(e.target.value)}
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#B8503F] focus:outline-none"
                     >
-                      {EXPERIENCE_LEVELS.map((lvl) => (
+                      {CLIENT_TYPES.map((lvl) => (
                         <option key={lvl} value={lvl}>
                           {lvl}
                         </option>
@@ -347,19 +348,19 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="apply-program"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
-                      Program Track
+                      Visualization Scope
                     </label>
                     <select
                       id="apply-program"
-                      value={programId}
-                      onChange={(e) => setProgramId(e.target.value as ServiceScopeId)}
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                      value={serviceId}
+                      onChange={(e) => setServiceId(e.target.value as ServiceScopeId)}
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#B8503F] focus:outline-none"
                     >
-                      {ACADEMY_PROGRAMS.map((program) => (
-                        <option key={program.id} value={program.id}>
-                          {program.title} ({program.intakeDate})
+                      {services.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {service.title} ({service.turnaround})
                         </option>
                       ))}
                     </select>
@@ -368,26 +369,26 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="apply-portfolio"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
-                      Portfolio / Behance Link
+                      CAD Drawings / Moodboard Link
                     </label>
                     <input
                       id="apply-portfolio"
                       type="url"
-                      value={portfolioUrl}
-                      onChange={(e) => setPortfolioUrl(e.target.value)}
-                      placeholder="https://behance.net/yourwork"
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5E5B54]/60 dark:placeholder:text-[#9E9A90]/50 focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                      value={referenceUrl}
+                      onChange={(e) => setReferenceUrl(e.target.value)}
+                      placeholder="https://drive.google.com/..."
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5A5A5A]/60 focus:border-[#B8503F] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="apply-date"
-                      className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                      className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
-                      Preferred Call / Review Date *
+                      Target Delivery / Kickoff Date *
                     </label>
                     <input
                       id="apply-date"
@@ -396,7 +397,7 @@ export function BookingSection({
                       min={minDate}
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
-                      className="mt-2 min-h-[44px] w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none dark:[color-scheme:dark]"
+                      className="mt-2 min-h-[44px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] focus:border-[#B8503F] focus:outline-none dark:[color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -404,38 +405,40 @@ export function BookingSection({
                 <div>
                   <label
                     htmlFor="apply-notes"
-                    className="block text-xs text-[#5E5B54] dark:text-[#9E9A90]"
+                    className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                   >
-                    Learning Goals / Software Background
+                    Project Brief, View Count &amp; Deliverable Notes
                   </label>
                   <textarea
                     id="apply-notes"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share your current software tools (SketchUp, Revit, 3ds Max, Unreal) and goals..."
-                    className="mt-2 w-full border border-black/15 dark:border-white/15 bg-[#F7F6F3] dark:bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5E5B54]/60 dark:placeholder:text-[#9E9A90]/50 focus:border-[#9A7228] dark:focus:border-[#C69C4E] focus:outline-none"
+                    placeholder="Share project typology, number of camera views, model status (Revit/Rhino/SketchUp/DWG), and deadline..."
+                    className="mt-2 w-full rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#111214] px-3.5 py-2.5 text-sm text-[#141414] dark:text-[#F4F2ED] placeholder:text-[#5A5A5A]/60 focus:border-[#B8503F] focus:outline-none"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs text-[#5E5B54] dark:text-[#9E9A90]">
-                    {selectedProgram.title} · {selectedProgram.seatsRemaining}
+                  <span className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
+                    {selectedService?.title ?? 'Exterior Architectural Stills'} ·{' '}
+                    {selectedService?.availability ?? 'Open for Commissions'}
                   </span>
 
-                  <motion.button
+                  <button
                     type="submit"
-                    whileTap={{ scale: 0.97 }}
                     disabled={isSubmitting}
-                    className="min-h-[44px] border border-[#8E3B1D]/60 bg-[#5C220E] px-8 py-3 text-xs font-bold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#752C13] disabled:opacity-60 cursor-pointer"
+                    className="min-h-[46px] bg-[#1B1B1B] dark:bg-[#B8503F] px-8 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] disabled:opacity-60 cursor-pointer"
                   >
-                    {isSubmitting ? 'Submitting...' : `Submit ${inquiryLabel}`}
-                  </motion.button>
+                    {isSubmitting ? 'Sending...' : `Submit ${inquiryLabel}`}
+                  </button>
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
         </motion.div>
+
+        <FAQSection faqs={faqs} compactSpacing />
       </div>
     </section>
   );
