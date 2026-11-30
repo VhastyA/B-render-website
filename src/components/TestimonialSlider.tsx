@@ -104,7 +104,7 @@ export function TestimonialSlider({
           <button
             type="button"
             onClick={() => onNavigate('admin')}
-            className="inline-flex min-h-[40px] items-center gap-2 border border-black/20 dark:border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-black/20 dark:border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Add Testimonial in Admin</span>
             <ArrowUpRight className="h-3.5 w-3.5" />

@@ -165,7 +165,7 @@ export function HeroSection({
               <ResilientImage
                 src={currentSlide.image}
                 alt={currentSlide.alt}
-                fallbackTitle={`B-Render Portfolio — ${currentSlide.title}`}
+                fallbackTitle={`B-Render — ${currentSlide.title}`}
                 className="h-full w-full object-cover object-center"
                 priority
               />
@@ -198,7 +198,7 @@ export function HeroSection({
                     )
                   }
                   aria-label="Previous render"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -208,7 +208,7 @@ export function HeroSection({
                     setActiveIndex((prev) => (prev + 1) % heroSlides.length)
                   }
                   aria-label="Next render"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-black/25 text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -220,9 +220,9 @@ export function HeroSection({
                   onClick={() =>
                     onSelectServiceForCommission(currentSlide.serviceId)
                   }
-                  className="inline-flex min-h-[42px] items-center gap-2 border border-white/85 bg-transparent px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/85 bg-transparent px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#EB6B11] hover:text-[#EB6B11] whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Apply Now</span>
+                  <span>Book Now</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </motion.button>
               </div>
@@ -265,7 +265,7 @@ export function HeroSection({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin')}
-                  className="inline-flex min-h-[38px] items-center gap-2 border border-black/20 dark:border-white/20 px-4 py-1.5 text-xs font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-black/20 dark:border-white/20 px-4 py-1.5 text-xs font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Add Testimonial in Admin</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -364,12 +364,12 @@ export function HeroSection({
         </div>
       </section>
 
-      {/* 3. 2-Column Architectural Portfolio Grid with Hairline Accordions */}
+      {/* 3. 2-Column Architectural Works Grid with Hairline Accordions */}
       <section className="bg-white dark:bg-[#111214] pb-16 sm:pb-24 transition-colors duration-200">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           {showcaseProjects.length === 0 ? (
             <div className="rounded-[20px] border border-black/10 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#17181C] p-8 text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
-              No portfolio works published yet. Add projects in the Admin Portal.
+              No architectural works published yet. Add projects in the Admin Portal.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
@@ -501,14 +501,14 @@ export function HeroSection({
               onClick={() => onNavigate('work')}
               className="inline-flex items-center gap-1.5 border-b border-[#141414] dark:border-[#F4F2ED] pb-0.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
             >
-              <span>View Full Portfolio</span>
+              <span>View All Works</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </section>
 
-      {/* 4. Architectural Terracotta Rule + "Our Process. Start to Finish." */}
+      {/* 4. Architectural Gold Rule + "Our Process. Start to Finish." */}
       <ArchitecturalDivider />
 
       <section className="bg-[#F5F5F5] dark:bg-[#16181C] py-16 sm:py-24 transition-colors duration-200">
@@ -529,7 +529,7 @@ export function HeroSection({
       </section>
 
       {/* 5. Deep Charcoal 6-Block Process Section */}
-      <section className="border-t-2 border-[#B8503F] bg-[#1B1B1B] py-20 text-[#F4F2ED]">
+      <section className="border-t-2 border-[#C69C4E] bg-[#1B1B1B] py-20 text-[#F4F2ED]">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div className="grid grid-cols-1 gap-x-12 gap-y-14 md:grid-cols-3">
             {PROCESS_STEPS.map((step, idx) => (
@@ -562,16 +562,16 @@ export function HeroSection({
       {/* 7. Static Trusted By Partnerships on Home */}
       <TrustedBySection partners={partners} onNavigate={onNavigate} />
 
-      {/* 8. Full-Bleed Sage-Olive CTA Band */}
-      <section className="bg-[#7D8477] dark:bg-[#41473C] py-24 sm:py-28 text-white transition-colors duration-200">
+      {/* 8. Full-Bleed White (Light Mode) / Black (Dark Mode) CTA Band */}
+      <section className="border-t border-black/10 dark:border-white/10 bg-white dark:bg-[#0B0C0E] py-24 sm:py-28 text-[#141414] dark:text-[#F4F2ED] transition-colors duration-200">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div className="max-w-2xl">
             <KineticReveal>
-              <h2 className="text-3xl font-normal leading-[1.12] tracking-tight text-white sm:text-5xl">
+              <h2 className="text-3xl font-normal leading-[1.12] tracking-tight text-[#141414] dark:text-white sm:text-5xl">
                 Let&apos;s Visualize Something Great Together
               </h2>
             </KineticReveal>
-            <p className="mt-5 text-sm leading-relaxed text-white/90 sm:text-base">
+            <p className="mt-5 text-sm leading-relaxed text-[#5A5A5A] dark:text-[#D6D6D6] sm:text-base">
               We&apos;re ready to start a new collaboration with you. Share your CAD
               drawings or project brief and we&apos;ll prepare a custom production
               schedule.
@@ -582,9 +582,9 @@ export function HeroSection({
               onClick={() =>
                 onSelectServiceForCommission('exterior-stills')
               }
-              className="mt-10 inline-flex min-h-[52px] items-center justify-center rounded-none bg-white px-12 py-3.5 text-sm font-medium text-[#141414] transition-colors hover:bg-[#F2F2F2] cursor-pointer"
+              className="mt-10 inline-flex min-h-[52px] items-center justify-center rounded-full bg-[#141414] text-white hover:bg-[#B8503F] dark:bg-white dark:text-[#141414] dark:hover:bg-[#E8E8E8] px-12 py-3.5 text-sm font-medium transition-colors cursor-pointer"
             >
-              Apply Now
+              Book Now
             </button>
           </div>
         </div>

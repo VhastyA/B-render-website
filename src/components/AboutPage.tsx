@@ -44,7 +44,7 @@ export function AboutPage({
                 Studio Practice
               </div>
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-4xl">
-                About B-Render Portfolio
+                About B-Render
               </h1>
             </KineticReveal>
             <KineticReveal delay={0.08}>
@@ -56,7 +56,7 @@ export function AboutPage({
                 onClick={() => onNavigate('contact')}
                 className="mt-7 inline-block border-b-2 border-[#141414] dark:border-[#F4F2ED] pb-1 text-sm font-medium text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
               >
-                Apply / Commission a Project
+                Book Now / Commission a Project
               </motion.button>
             </KineticReveal>
           </div>
@@ -66,7 +66,7 @@ export function AboutPage({
             className="md:col-span-7 space-y-5 text-sm leading-relaxed text-[#5A5A5A] dark:text-[#B5B5B5] sm:text-base"
           >
             <p>
-              B-Render Portfolio showcases architectural visualization work created for
+              B-Render showcases architectural visualization work created for
               architects, property developers, and hospitality brands—translating CAD and BIM
               drawings into photorealistic stills, aerial perspectives, and real-time launch films.
             </p>

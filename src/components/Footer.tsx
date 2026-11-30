@@ -47,7 +47,7 @@ export function Footer({ onNavigate, logoUrl }: FooterProps) {
         {/* Column 2: Studio Info & Contact */}
         <div className="space-y-4">
           <div className="text-sm font-medium uppercase tracking-wider text-white">
-            B-RENDER PORTFOLIO
+            B-RENDER
           </div>
           <div className="space-y-2 text-sm text-[#D6D6D6]">
             <p>Architectural Visualization &amp; Real-Time Films</p>
@@ -55,7 +55,7 @@ export function Footer({ onNavigate, logoUrl }: FooterProps) {
             <p className="pt-1">studio@brenderstudio.com</p>
           </div>
           <p className="pt-2 text-xs text-[#9E9E9E]">
-            &copy; 2026 B-Render Portfolio. All Rights Reserved.
+            &copy; 2026 B-Render. All Rights Reserved.
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export function Footer({ onNavigate, logoUrl }: FooterProps) {
               e.preventDefault();
               onNavigate('home');
             }}
-            aria-label="B-Render Portfolio home"
+            aria-label="B-Render home"
             className="inline-block"
           >
             <BRenderLogo src={logoUrl} className="h-12 w-auto" forceWhite />

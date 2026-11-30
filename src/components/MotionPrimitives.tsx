@@ -25,7 +25,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-[#B8503F] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-[#C69C4E] pointer-events-none"
     />
   );
 }
@@ -47,7 +47,7 @@ export function Tilt3DCard({
   const rawGlowOpacity = useMotionValue(0);
   const glowOpacity = useSpring(rawGlowOpacity, { stiffness: 240, damping: 26 });
 
-  const sheenBackground = useMotionTemplate`radial-gradient(420px circle at ${rawGlowX}% ${rawGlowY}%, rgba(184, 80, 63, 0.09), transparent 65%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(420px circle at ${rawGlowX}% ${rawGlowY}%, rgba(198, 156, 78, 0.11), transparent 65%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || !cardRef.current) return;
@@ -132,7 +132,7 @@ export function ArchitecturalDivider({ className = '' }: { className?: string })
     return (
       <div
         aria-hidden="true"
-        className={`h-[2px] w-full bg-[#B8503F] ${className}`}
+        className={`h-[2px] w-full bg-[#C69C4E] ${className}`}
       />
     );
   }
@@ -144,7 +144,7 @@ export function ArchitecturalDivider({ className = '' }: { className?: string })
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true, amount: 0.5 }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className={`h-[2px] w-full origin-left bg-[#B8503F] ${className}`}
+      className={`h-[2px] w-full origin-left bg-[#C69C4E] ${className}`}
     />
   );
 }

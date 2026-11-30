@@ -219,7 +219,7 @@ export function BookingSection({
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="min-h-[44px] border border-[#141414] dark:border-white/25 bg-white dark:bg-[#111214] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
+                  className="min-h-[44px] rounded-full border border-[#141414] dark:border-white/25 bg-white dark:bg-[#111214] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] transition-colors hover:border-[#B8503F] hover:text-[#B8503F] cursor-pointer"
                 >
                   Submit Another Brief
                 </button>
@@ -368,13 +368,13 @@ export function BookingSection({
 
                   <div>
                     <label
-                      htmlFor="apply-portfolio"
+                      htmlFor="apply-reference"
                       className="block text-xs text-[#5A5A5A] dark:text-[#9E9E9E]"
                     >
                       CAD Drawings / Moodboard Link
                     </label>
                     <input
-                      id="apply-portfolio"
+                      id="apply-reference"
                       type="url"
                       value={referenceUrl}
                       onChange={(e) => setReferenceUrl(e.target.value)}
@@ -428,7 +428,7 @@ export function BookingSection({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="min-h-[46px] bg-[#1B1B1B] dark:bg-[#B8503F] px-8 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] disabled:opacity-60 cursor-pointer"
+                    className="min-h-[46px] rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] px-8 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] disabled:opacity-60 cursor-pointer"
                   >
                     {isSubmitting ? 'Sending...' : `Submit ${inquiryLabel}`}
                   </button>

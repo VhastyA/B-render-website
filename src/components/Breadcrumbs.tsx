@@ -8,7 +8,7 @@ interface BreadcrumbsProps {
 
 const PAGE_LABELS: Record<PageRoute, string> = {
   home: 'Home',
-  work: 'Portfolio Archive',
+  work: 'Selected Works',
   about: 'About Studio',
   services: 'Visualization Services',
   contact: 'Project Inquiry',

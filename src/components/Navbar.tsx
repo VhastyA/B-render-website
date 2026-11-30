@@ -34,7 +34,7 @@ export function BRenderLogo({
   return (
     <img
       src={activeSrc}
-      alt="B-Render Portfolio"
+      alt="B-Render"
       referrerPolicy="no-referrer"
       className={`${className} object-contain select-none transition-[filter] duration-200 ${
         isDefaultStudioLogo && !forceWhite ? 'invert dark:invert-0' : ''
@@ -68,7 +68,7 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#B8503F] bg-[#EAEAEA]/90 dark:bg-[#141518]/92 backdrop-blur-md transition-colors duration-200">
+    <header className="sticky top-0 z-40 border-b-2 border-[#C69C4E] bg-[#EAEAEA]/90 dark:bg-[#141518]/92 backdrop-blur-md transition-colors duration-200">
       <div className="mx-auto flex h-20 sm:h-24 max-w-[1440px] items-center justify-between gap-8 px-6 sm:px-10 lg:px-14">
         {/* Zone 1: Enlarged Brand Logo (clean, unboxed) */}
         <motion.a
@@ -80,7 +80,7 @@ export function Navbar({
             handleLinkClick('home');
           }}
           className="inline-flex items-center py-1 shrink-0"
-          aria-label="B-Render Portfolio home"
+          aria-label="B-Render home"
         >
           <BRenderLogo src={logoUrl} className="h-12 sm:h-14 w-auto" />
         </motion.a>

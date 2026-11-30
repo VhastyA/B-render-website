@@ -148,9 +148,9 @@ export function StudioServices({
                   <button
                     type="button"
                     onClick={() => onSelectServiceForBooking(service.id)}
-                    className="inline-flex min-h-[42px] items-center bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
                   >
-                    Apply Now
+                    Book Now
                   </button>
                 </div>
               </motion.div>
@@ -159,7 +159,7 @@ export function StudioServices({
         </div>
 
         {/* Studio Production Pipeline (Charcoal Contrast Band) */}
-        <div className="mt-16 rounded-[20px] border-t-2 border-[#B8503F] bg-[#1B1B1B] p-8 sm:p-12 text-white">
+        <div className="mt-16 rounded-[20px] border-t-2 border-[#C69C4E] bg-[#1B1B1B] p-8 sm:p-12 text-white">
           <KineticReveal>
             <h2 className="text-2xl font-normal tracking-tight text-white sm:text-3xl">
               Studio Production Pipeline

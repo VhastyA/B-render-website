@@ -92,7 +92,7 @@ export function AdminPage({
   const [partnerWebsiteUrl, setPartnerWebsiteUrl] = useState('');
   const [uploadingPartnerImg, setUploadingPartnerImg] = useState(false);
 
-  // Portfolio Projects Form
+  // Projects Form
   const [projTitle, setProjTitle] = useState('');
   const [projLocation, setProjLocation] = useState('');
   const [projClient, setProjClient] = useState('');
@@ -404,7 +404,7 @@ export function AdminPage({
       setProjImageUrl('');
       setProjNotes('');
       await onContentUpdated();
-      setFeedback({ type: 'success', message: 'Portfolio work published.' });
+      setFeedback({ type: 'success', message: 'Architectural work published.' });
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -426,7 +426,7 @@ export function AdminPage({
     }
     if (res.ok) {
       await onContentUpdated();
-      setFeedback({ type: 'success', message: 'Project removed from portfolio.' });
+      setFeedback({ type: 'success', message: 'Project removed.' });
     }
   };
 
@@ -716,7 +716,7 @@ export function AdminPage({
             </h1>
             <p className="mt-2 text-xs leading-relaxed text-[#5E5B54] dark:text-[#9E9A90]">
               {authStatus.configured
-                ? 'Enter your admin passcode to manage partnerships, portfolio works, services, FAQs, and project inquiries.'
+                ? 'Enter your admin passcode to manage partnerships, projects, services, FAQs, and project inquiries.'
                 : 'First-run setup: set your studio admin password once (or configure ADMIN_PASSCODE in Render environment variables).'}
             </p>
 
@@ -819,7 +819,7 @@ export function AdminPage({
               { id: 'partners', label: `Partnerships (${partners.length})` },
               { id: 'team', label: `Team (${team.length})` },
               { id: 'testimonials', label: `Testimonials (${testimonials.length})` },
-              { id: 'projects', label: `Portfolio Works (${projects.length})` },
+              { id: 'projects', label: `Projects (${projects.length})` },
               { id: 'services', label: 'Services' },
               { id: 'faqs', label: `FAQs (${faqs.length})` },
               { id: 'brand', label: 'Studio Logo' },
@@ -1015,7 +1015,7 @@ export function AdminPage({
           </div>
         )}
 
-        {/* TAB 2: PORTFOLIO WORKS */}
+        {/* TAB 2: PROJECTS */}
         {activeTab === 'projects' && (
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <form
@@ -1023,7 +1023,7 @@ export function AdminPage({
               className="lg:col-span-5 space-y-4 rounded-[24px] border border-black/10 dark:border-white/15 bg-white dark:bg-[#121417] p-6 shadow-sm self-start"
             >
               <h2 className="text-base font-bold text-[#141414] dark:text-[#F4F2ED]">
-                Add Portfolio Project
+                Add Project
               </h2>
 
               <input
@@ -1706,7 +1706,7 @@ export function AdminPage({
                 Update Studio Logo
               </h2>
               <p className="text-xs leading-relaxed text-[#5A5A5A] dark:text-[#9E9E9E]">
-                Upload a transparent PNG or WEBP logo to replace the header and footer mark across B-Render Portfolio.
+                Upload a transparent PNG or WEBP logo to replace the header and footer mark across B-Render.
               </p>
 
               <div className="flex flex-col gap-2">
@@ -1736,7 +1736,7 @@ export function AdminPage({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
                 >
                   <span>Save Studio Logo</span>
                 </button>
@@ -1745,7 +1745,7 @@ export function AdminPage({
                   <button
                     type="button"
                     onClick={handleResetBrandLogo}
-                    className="inline-flex min-h-[42px] items-center justify-center border border-black/20 dark:border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] hover:border-[#B8503F] cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-black/20 dark:border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] hover:border-[#B8503F] cursor-pointer"
                   >
                     Restore Default
                   </button>

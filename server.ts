@@ -354,7 +354,7 @@ async function startServer() {
     res.json({ status: 'ok', service: 'b-render-architectural-studio' });
   });
 
-  // Public portfolio content endpoint (never exposes admin hash or client inquiries)
+  // Public studio content endpoint (never exposes admin hash or client inquiries)
   app.get('/api/content', (_req: Request, res: Response) => {
     const store = readStore();
     res.json({
@@ -593,7 +593,7 @@ async function startServer() {
     }
   );
 
-  // Admin: Portfolio Projects CRUD
+  // Admin: Projects CRUD
   app.post('/api/admin/projects', requireAdmin, (req: Request, res: Response) => {
     const title =
       typeof req.body?.title === 'string'

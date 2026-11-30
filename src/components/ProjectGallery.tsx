@@ -90,7 +90,7 @@ export function ProjectGallery({
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <KineticReveal>
             <div className="text-xs font-bold uppercase tracking-wider text-[#B8503F] dark:text-[#EB6B11]">
-              Portfolio Archive
+              Architectural Archive
             </div>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#141414] dark:text-[#F4F2ED] sm:text-4xl">
               Selected Architectural Works
@@ -166,7 +166,7 @@ export function ProjectGallery({
         {filteredProjects.length === 0 ? (
           <div className="mt-12 rounded-[20px] border border-black/10 dark:border-white/15 bg-[#FAFAFA] dark:bg-[#17181C] p-10 text-center">
             <p className="text-sm font-medium text-[#141414] dark:text-[#F4F2ED]">
-              No matching portfolio works in this filter.
+              No matching works in this filter.
             </p>
             <button
               type="button"
@@ -174,7 +174,7 @@ export function ProjectGallery({
                 setActiveCategory('All');
                 setProjectType('All');
               }}
-              className="mt-4 inline-flex min-h-[40px] items-center border border-[#141414] dark:border-white/30 px-5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] cursor-pointer"
+              className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-[#141414] dark:border-white/30 px-5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#141414] dark:text-[#F4F2ED] cursor-pointer"
             >
               Reset Filters
             </button>
@@ -354,7 +354,7 @@ export function ProjectGallery({
                       closeModal();
                       onCommissionScope(scope, title);
                     }}
-                    className="min-h-[42px] bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
+                    className="min-h-[42px] rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
                   >
                     Commission Similar Scope
                   </button>
