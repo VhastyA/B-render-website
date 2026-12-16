@@ -396,7 +396,7 @@ export function HeroSection({
                       type="button"
                       onClick={() => onNavigate('work')}
                       aria-label={`Inspect ${project.title}`}
-                      className="group aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#EAEAEA] dark:bg-[#17181C] text-left cursor-pointer"
+                      className="group aspect-[16/10] w-full overflow-hidden rounded-none bg-[#EAEAEA] dark:bg-[#17181C] text-left cursor-pointer"
                     >
                       <ResilientImage
                         src={project.image}

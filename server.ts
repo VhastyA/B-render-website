@@ -107,9 +107,17 @@ interface TeamMemberRecord {
   imageUrl?: string;
 }
 
+interface SocialLinksRecord {
+  whatsapp?: string;
+  instagram?: string;
+  youtube?: string;
+  tiktok?: string;
+}
+
 interface StudioStore {
   adminPasswordHash?: string;
   brandLogoUrl?: string;
+  socialLinks: SocialLinksRecord;
   partners: PartnerRecord[];
   testimonials: TestimonialRecord[];
   customTeam: TeamMemberRecord[];
@@ -123,6 +131,7 @@ interface StudioStore {
 }
 
 const DEFAULT_STORE: StudioStore = {
+  socialLinks: {},
   partners: [],
   testimonials: [],
   customTeam: [],
@@ -168,6 +177,7 @@ function readStore(): StudioStore {
         isSafeMediaUrl(parsed.brandLogoUrl)
           ? parsed.brandLogoUrl
           : undefined,
+      socialLinks: sanitizeSocialLinks(parsed.socialLinks),
       partners: Array.isArray(parsed.partners) ? parsed.partners : [],
       testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : [],
       customTeam: Array.isArray(parsed.customTeam) ? parsed.customTeam : [],
@@ -228,6 +238,53 @@ function isSafeMediaUrl(raw: string): boolean {
     return /^\/uploads\/[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp)$/.test(raw);
   }
   return isSafeHttpUrl(raw);
+}
+
+function normalizeSocialLink(
+  platform: keyof SocialLinksRecord,
+  raw: unknown
+): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim().slice(0, 300);
+  if (!trimmed) return undefined;
+
+  if (platform === 'whatsapp' && !/^https?:\/\//i.test(trimmed)) {
+    const digits = trimmed.replace(/[^\d]/g, '');
+    if (digits.length >= 7 && digits.length <= 15) {
+      return `https://wa.me/${digits}`;
+    }
+    if (/^(wa\.me|api\.whatsapp\.com)\//i.test(trimmed)) {
+      const candidate = `https://${trimmed}`;
+      return isSafeHttpUrl(candidate) ? candidate : undefined;
+    }
+    return undefined;
+  }
+
+  const candidate =
+    !/^https?:\/\//i.test(trimmed) && /^[a-z0-9.-]+\.[a-z]{2,}\//i.test(trimmed)
+      ? `https://${trimmed}`
+      : trimmed;
+
+  return isSafeHttpUrl(candidate) ? candidate : undefined;
+}
+
+function sanitizeSocialLinks(raw: unknown): SocialLinksRecord {
+  if (!raw || typeof raw !== 'object') return {};
+  const obj = raw as Record<string, unknown>;
+  const cleaned: SocialLinksRecord = {};
+  const keys: (keyof SocialLinksRecord)[] = [
+    'whatsapp',
+    'instagram',
+    'youtube',
+    'tiktok',
+  ];
+  for (const key of keys) {
+    const normalized = normalizeSocialLink(key, obj[key]);
+    if (normalized) {
+      cleaned[key] = normalized;
+    }
+  }
+  return cleaned;
 }
 
 function hashPassword(password: string): string {
@@ -359,6 +416,7 @@ async function startServer() {
     const store = readStore();
     res.json({
       brandLogoUrl: store.brandLogoUrl,
+      socialLinks: store.socialLinks,
       partners: store.partners,
       testimonials: store.testimonials,
       customTeam: store.customTeam,
@@ -995,6 +1053,38 @@ async function startServer() {
     delete store.brandLogoUrl;
     writeStore(store);
     res.json({ reset: true });
+  });
+
+  // Admin: Social Links (WhatsApp, Instagram, YouTube, TikTok)
+  app.put('/api/admin/social', requireAdmin, (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const platforms: (keyof SocialLinksRecord)[] = [
+      'whatsapp',
+      'instagram',
+      'youtube',
+      'tiktok',
+    ];
+    const nextLinks: SocialLinksRecord = {};
+
+    for (const platform of platforms) {
+      const rawVal = typeof body[platform] === 'string' ? body[platform].trim() : '';
+      if (!rawVal) continue;
+      const normalized = normalizeSocialLink(platform, rawVal);
+      if (!normalized) {
+        res.status(400).json({
+          error: `Please provide a valid http(s) URL${
+            platform === 'whatsapp' ? ' or WhatsApp phone number' : ''
+          } for ${platform}.`,
+        });
+        return;
+      }
+      nextLinks[platform] = normalized;
+    }
+
+    const store = readStore();
+    store.socialLinks = nextLinks;
+    writeStore(store);
+    res.json({ socialLinks: nextLinks });
   });
 
   // Admin: Client Project Inquiries inbox

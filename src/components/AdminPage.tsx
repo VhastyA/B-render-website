@@ -9,11 +9,13 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  DEFAULT_SOCIAL_LINKS,
   FAQItem,
   PartnerItem,
   ProjectInquiryRecord,
   RenderProject,
   ServiceScopeId,
+  SocialLinks,
   STUDIO_LOGO,
   StudioDirector,
   StudioServicePackage,
@@ -23,6 +25,7 @@ import { ArchitecturalDivider, KineticReveal } from './MotionPrimitives';
 
 interface AdminPageProps {
   brandLogoUrl?: string;
+  socialLinks: SocialLinks;
   partners: PartnerItem[];
   testimonials: TestimonialItem[];
   team: StudioDirector[];
@@ -40,6 +43,7 @@ type AdminTab =
   | 'services'
   | 'faqs'
   | 'brand'
+  | 'social'
   | 'inquiries';
 
 async function fileToImageDataUrl(file: File): Promise<string> {
@@ -59,6 +63,7 @@ async function fileToImageDataUrl(file: File): Promise<string> {
 
 export function AdminPage({
   brandLogoUrl,
+  socialLinks,
   partners,
   testimonials,
   team,
@@ -143,9 +148,26 @@ export function AdminPage({
   const [brandLogoInput, setBrandLogoInput] = useState(brandLogoUrl ?? '');
   const [uploadingBrandImg, setUploadingBrandImg] = useState(false);
 
+  // Social Links Form
+  const [whatsappInput, setWhatsappInput] = useState(
+    socialLinks.whatsapp ?? DEFAULT_SOCIAL_LINKS.whatsapp
+  );
+  const [instagramInput, setInstagramInput] = useState(
+    socialLinks.instagram ?? DEFAULT_SOCIAL_LINKS.instagram
+  );
+  const [youtubeInput, setYoutubeInput] = useState(socialLinks.youtube ?? '');
+  const [tiktokInput, setTiktokInput] = useState(socialLinks.tiktok ?? '');
+
   useEffect(() => {
     setBrandLogoInput(brandLogoUrl ?? '');
   }, [brandLogoUrl]);
+
+  useEffect(() => {
+    setWhatsappInput(socialLinks.whatsapp ?? DEFAULT_SOCIAL_LINKS.whatsapp);
+    setInstagramInput(socialLinks.instagram ?? DEFAULT_SOCIAL_LINKS.instagram);
+    setYoutubeInput(socialLinks.youtube ?? '');
+    setTiktokInput(socialLinks.tiktok ?? '');
+  }, [socialLinks]);
 
   // Project Inquiries Inbox
   const [inquiries, setInquiries] = useState<ProjectInquiryRecord[]>([]);
@@ -690,6 +712,41 @@ export function AdminPage({
     }
   };
 
+  const handleSaveSocialLinks = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/social', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          whatsapp: whatsappInput,
+          instagram: instagramInput,
+          youtube: youtubeInput,
+          tiktok: tiktokInput,
+        }),
+      });
+      if (res.status === 401) {
+        setToken(null);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save social links.');
+      await onContentUpdated();
+      setFeedback({ type: 'success', message: 'Social channel links updated.' });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message:
+          err instanceof Error ? err.message : 'Failed to save social links.',
+      });
+    }
+  };
+
   if (!authStatus.loaded) {
     return (
       <section className="bg-[#F7F6F3] dark:bg-[#0B0C0E] py-16">
@@ -823,6 +880,7 @@ export function AdminPage({
               { id: 'services', label: 'Services' },
               { id: 'faqs', label: `FAQs (${faqs.length})` },
               { id: 'brand', label: 'Studio Logo' },
+              { id: 'social', label: 'Social Links' },
               { id: 'inquiries', label: 'Project Inquiries' },
             ] as const
           ).map((tab) => {
@@ -1171,7 +1229,7 @@ export function AdminPage({
                     <img
                       src={proj.image}
                       alt={proj.title}
-                      className="h-16 w-24 shrink-0 rounded-xl object-cover"
+                      className="h-16 w-24 shrink-0 rounded-none object-cover"
                     />
                     <div className="min-w-0">
                       <div className="text-[11px] font-bold text-[#9A7228] dark:text-[#C69C4E]">
@@ -1767,6 +1825,100 @@ export function AdminPage({
                 />
               </div>
             </div>
+          </div>
+        )}
+
+        {/* TAB 9: SOCIAL LINKS */}
+        {activeTab === 'social' && (
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <form
+              onSubmit={handleSaveSocialLinks}
+              className="lg:col-span-7 space-y-4 rounded-[20px] border border-black/10 dark:border-white/15 bg-white dark:bg-[#17181C] p-6 self-start"
+            >
+              <h2 className="text-base font-bold text-[#141414] dark:text-[#F4F2ED]">
+                Floating Social Channel Links
+              </h2>
+              <p className="text-xs leading-relaxed text-[#5A5A5A] dark:text-[#9E9E9E]">
+                Connect WhatsApp, Instagram, YouTube, and TikTok URLs for the floating social button across the site. Leave any field blank to clear it.
+              </p>
+
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="social-whatsapp"
+                    className="block text-xs font-medium text-[#141414] dark:text-[#F4F2ED]"
+                  >
+                    WhatsApp (URL or Phone Number)
+                  </label>
+                  <input
+                    id="social-whatsapp"
+                    type="text"
+                    value={whatsappInput}
+                    onChange={(e) => setWhatsappInput(e.target.value)}
+                    placeholder="https://wa.me/233... or +233 50 000 0000"
+                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#111214] px-3.5 py-2 text-sm text-[#141414] dark:text-[#F4F2ED]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="social-instagram"
+                    className="block text-xs font-medium text-[#141414] dark:text-[#F4F2ED]"
+                  >
+                    Instagram URL
+                  </label>
+                  <input
+                    id="social-instagram"
+                    type="url"
+                    value={instagramInput}
+                    onChange={(e) => setInstagramInput(e.target.value)}
+                    placeholder="https://instagram.com/..."
+                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#111214] px-3.5 py-2 text-sm text-[#141414] dark:text-[#F4F2ED]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="social-youtube"
+                    className="block text-xs font-medium text-[#141414] dark:text-[#F4F2ED]"
+                  >
+                    YouTube URL
+                  </label>
+                  <input
+                    id="social-youtube"
+                    type="url"
+                    value={youtubeInput}
+                    onChange={(e) => setYoutubeInput(e.target.value)}
+                    placeholder="https://youtube.com/@..."
+                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#111214] px-3.5 py-2 text-sm text-[#141414] dark:text-[#F4F2ED]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="social-tiktok"
+                    className="block text-xs font-medium text-[#141414] dark:text-[#F4F2ED]"
+                  >
+                    TikTok URL
+                  </label>
+                  <input
+                    id="social-tiktok"
+                    type="url"
+                    value={tiktokInput}
+                    onChange={(e) => setTiktokInput(e.target.value)}
+                    placeholder="https://tiktok.com/@..."
+                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-black/15 dark:border-white/15 bg-[#F7F7F7] dark:bg-[#111214] px-3.5 py-2 text-sm text-[#141414] dark:text-[#F4F2ED]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#1B1B1B] dark:bg-[#B8503F] px-6 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#B8503F] dark:hover:bg-[#EB6B11] cursor-pointer"
+              >
+                <span>Save Social Links</span>
+              </button>
+            </form>
           </div>
         )}
       </div>

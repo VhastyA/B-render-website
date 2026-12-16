@@ -4,6 +4,7 @@ import { AboutPage } from './components/AboutPage';
 import { AdminPage } from './components/AdminPage';
 import { BookingSection } from './components/BookingSection';
 import { Breadcrumbs } from './components/Breadcrumbs';
+import { FloatingSocialButton } from './components/FloatingSocialButton';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { ScrollProgressBar } from './components/MotionPrimitives';
@@ -17,9 +18,10 @@ import {
   PartnerItem,
   RENDER_PROJECTS,
   RenderProject,
+  ServiceScopeId,
+  SocialLinks,
   STUDIO_DIRECTORS,
   STUDIO_SERVICES,
-  ServiceScopeId,
   StudioDirector,
   StudioServicePackage,
   TestimonialItem,
@@ -46,6 +48,7 @@ function getRouteFromPath(pathname: string): PageRoute {
 
 interface DynamicContentState {
   brandLogoUrl?: string;
+  socialLinks: SocialLinks;
   partners: PartnerItem[];
   testimonials: TestimonialItem[];
   customTeam: StudioDirector[];
@@ -59,6 +62,7 @@ interface DynamicContentState {
 
 const EMPTY_CONTENT: DynamicContentState = {
   brandLogoUrl: undefined,
+  socialLinks: {},
   partners: [],
   testimonials: [],
   customTeam: [],
@@ -101,6 +105,10 @@ export default function App() {
           typeof data.brandLogoUrl === 'string' && data.brandLogoUrl.trim()
             ? data.brandLogoUrl
             : undefined,
+        socialLinks:
+          data.socialLinks && typeof data.socialLinks === 'object'
+            ? data.socialLinks
+            : {},
         partners: Array.isArray(data.partners) ? data.partners : [],
         testimonials: Array.isArray(data.testimonials) ? data.testimonials : [],
         customTeam: Array.isArray(data.customTeam) ? data.customTeam : [],
@@ -275,6 +283,7 @@ export default function App() {
               {currentPage === 'admin' && (
                 <AdminPage
                   brandLogoUrl={dynamicContent.brandLogoUrl}
+                  socialLinks={dynamicContent.socialLinks}
                   partners={dynamicContent.partners}
                   testimonials={dynamicContent.testimonials}
                   team={team}
@@ -292,6 +301,8 @@ export default function App() {
           onNavigate={navigateToPage}
           logoUrl={dynamicContent.brandLogoUrl}
         />
+
+        <FloatingSocialButton socialLinks={dynamicContent.socialLinks} />
       </div>
     </MotionConfig>
   );

@@ -115,6 +115,23 @@ export interface ProjectInquiryRecord {
   createdAt: string;
 }
 
+export interface SocialLinks {
+  whatsapp?: string;
+  instagram?: string;
+  youtube?: string;
+  tiktok?: string;
+}
+
+export const DEFAULT_SOCIAL_LINKS = {
+  whatsapp: 'https://wa.me/233552638169',
+  instagram: 'https://www.instagram.com/b_render1?utm_source=qr&cnvx=Nmk3MTczYzM1aXFi',
+  youtube: '',
+  tiktok: '',
+  email: 'b.render343@gmail.com',
+  phone: '0552638169',
+  telHref: 'tel:+233552638169',
+} as const;
+
 export const STUDIO_LOGO = '/assets/aistudio/b-render-logo_1d9d096d.png';
 
 export const HERO_RENDER = {

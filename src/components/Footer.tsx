@@ -52,7 +52,22 @@ export function Footer({ onNavigate, logoUrl }: FooterProps) {
           <div className="space-y-2 text-sm text-[#D6D6D6]">
             <p>Architectural Visualization &amp; Real-Time Films</p>
             <p>Accra · International Commissions</p>
-            <p className="pt-1">studio@brenderstudio.com</p>
+            <p className="pt-1">
+              <a
+                href="mailto:b.render343@gmail.com"
+                className="underline underline-offset-4 decoration-white/35 transition-colors hover:text-[#EB6B11] hover:decoration-[#EB6B11]"
+              >
+                b.render343@gmail.com
+              </a>
+            </p>
+            <p>
+              <a
+                href="tel:0552638169"
+                className="underline underline-offset-4 decoration-white/35 transition-colors hover:text-[#EB6B11] hover:decoration-[#EB6B11] tabular-nums"
+              >
+                0552638169
+              </a>
+            </p>
           </div>
           <p className="pt-2 text-xs text-[#9E9E9E]">
             &copy; 2026 B-Render. All Rights Reserved.

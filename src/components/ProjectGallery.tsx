@@ -203,7 +203,7 @@ export function ProjectGallery({
                     setSlideDirection(1);
                     setSelectedIndex(idx);
                   }}
-                  className="relative w-full overflow-hidden rounded-[20px] bg-[#EAEAEA] dark:bg-[#17181C] text-left cursor-pointer"
+                  className="relative w-full overflow-hidden rounded-none bg-[#EAEAEA] dark:bg-[#17181C] text-left cursor-pointer"
                   aria-label={`Inspect project ${project.title}`}
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden">
@@ -269,7 +269,7 @@ export function ProjectGallery({
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-y-auto rounded-[20px] border border-black/20 dark:border-white/15 bg-white dark:bg-[#17181C] shadow-2xl"
+              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-y-auto rounded-none border border-black/20 dark:border-white/15 bg-white dark:bg-[#17181C] shadow-2xl"
             >
               <button
                 type="button"

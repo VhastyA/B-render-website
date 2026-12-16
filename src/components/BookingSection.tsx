@@ -161,8 +161,8 @@ export function BookingSection({
               Commission &amp; Project Inquiry
             </h1>
           </KineticReveal>
-          <span className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E]">
-            studio@brenderstudio.com
+          <span className="text-xs text-[#5A5A5A] dark:text-[#9E9E9E] tabular-nums">
+            b.render343@gmail.com · 0552638169
           </span>
         </div>
 
